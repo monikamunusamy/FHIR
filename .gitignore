@@ -1,0 +1,22 @@
+# Rust build artifacts
+target/
+
+# macOS
+.DS_Store
+__MACOSX/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Debug/temp files
+debug_*.pdf
+debug_*.png
+test_*.pdf
+output.txt
+output_questionnaire_response.json
+
+# Keep dataset and cases
+!dataset/
+!cases/
+!rendered_forms/
