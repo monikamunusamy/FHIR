@@ -1,0 +1,1902 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "parkinson-clinical-packet",
+  "title": "Parkinson Clinical Assessment Packet",
+  "status": "active",
+  "subjectType": [
+    "Patient"
+  ],
+  "item": [
+    {
+      "linkId": "page-1",
+      "text": "Cover and checklist",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "patient-id",
+          "text": "Patient ID",
+          "type": "string"
+        },
+        {
+          "linkId": "exam-date",
+          "text": "Date of examination",
+          "type": "date"
+        },
+        {
+          "linkId": "examiner",
+          "text": "Examiner initials",
+          "type": "string"
+        },
+        {
+          "linkId": "op-date",
+          "text": "THS operation date",
+          "type": "date"
+        },
+        {
+          "linkId": "birth-date",
+          "text": "Date of birth",
+          "type": "date"
+        },
+        {
+          "linkId": "medication",
+          "text": "Medication during examination",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "motilium-time",
+              "text": "Motilium administration time",
+              "type": "time"
+            },
+            {
+              "linkId": "t1-time",
+              "text": "T1 time",
+              "type": "time"
+            },
+            {
+              "linkId": "madopar-dose",
+              "text": "Madopar LT dose in mg",
+              "type": "integer"
+            },
+            {
+              "linkId": "madopar-time",
+              "text": "Madopar LT administration time",
+              "type": "time"
+            },
+            {
+              "linkId": "t2-time",
+              "text": "T2 time",
+              "type": "time"
+            }
+          ]
+        },
+        {
+          "linkId": "contents-checklist",
+          "text": "Packet contents completed",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "motor-scores-done",
+              "text": "Motor scores completed",
+              "type": "boolean"
+            },
+            {
+              "linkId": "moca-done",
+              "text": "MOCA completed",
+              "type": "boolean"
+            },
+            {
+              "linkId": "mattis-done",
+              "text": "Mattis scale completed",
+              "type": "boolean"
+            },
+            {
+              "linkId": "patient-questionnaires-done",
+              "text": "Patient self-report questionnaires completed",
+              "type": "boolean"
+            },
+            {
+              "linkId": "medication-plan-done",
+              "text": "Medication plan completed",
+              "type": "boolean"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "page-2",
+      "text": "Stimulation parameters and clinical summary",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "dbs-system",
+          "text": "DBS system",
+          "type": "string"
+        },
+        {
+          "linkId": "program-number",
+          "text": "DBS program number",
+          "type": "integer"
+        },
+        {
+          "linkId": "dbs-left",
+          "text": "Left stimulation parameters",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "left-target",
+              "text": "Left stimulation target",
+              "type": "string"
+            },
+            {
+              "linkId": "left-polarity",
+              "text": "Left polarity",
+              "type": "string"
+            },
+            {
+              "linkId": "left-contact",
+              "text": "Left contact",
+              "type": "string"
+            },
+            {
+              "linkId": "left-pulse-width-us",
+              "text": "Left pulse width in microseconds",
+              "type": "integer"
+            },
+            {
+              "linkId": "left-frequency-hz",
+              "text": "Left frequency in Hz",
+              "type": "integer"
+            },
+            {
+              "linkId": "left-amplitude-ma",
+              "text": "Left amplitude in mA",
+              "type": "decimal"
+            }
+          ]
+        },
+        {
+          "linkId": "dbs-right",
+          "text": "Right stimulation parameters",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "right-target",
+              "text": "Right stimulation target",
+              "type": "string"
+            },
+            {
+              "linkId": "right-polarity",
+              "text": "Right polarity",
+              "type": "string"
+            },
+            {
+              "linkId": "right-contact",
+              "text": "Right contact",
+              "type": "string"
+            },
+            {
+              "linkId": "right-pulse-width-us",
+              "text": "Right pulse width in microseconds",
+              "type": "integer"
+            },
+            {
+              "linkId": "right-frequency-hz",
+              "text": "Right frequency in Hz",
+              "type": "integer"
+            },
+            {
+              "linkId": "right-amplitude-ma",
+              "text": "Right amplitude in mA",
+              "type": "decimal"
+            }
+          ]
+        },
+        {
+          "linkId": "moca",
+          "text": "MoCA score",
+          "type": "integer"
+        },
+        {
+          "linkId": "mattis",
+          "text": "Mattis scale score",
+          "type": "integer"
+        },
+        {
+          "linkId": "page-2-summary",
+          "text": "Page 2 clinical summary values",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "bdi-ii",
+              "text": "BDI-II score",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-q",
+              "text": "FOG Questionnaire score",
+              "type": "integer"
+            },
+            {
+              "linkId": "nms",
+              "text": "Non-Motor Symptoms score",
+              "type": "integer"
+            },
+            {
+              "linkId": "ipq-icd",
+              "text": "IPQU ICD score",
+              "type": "integer"
+            },
+            {
+              "linkId": "ipq",
+              "text": "IPQU IPQ score",
+              "type": "integer"
+            },
+            {
+              "linkId": "lars",
+              "text": "LARS score",
+              "type": "integer"
+            },
+            {
+              "linkId": "mfis",
+              "text": "MFIS score",
+              "type": "integer"
+            },
+            {
+              "linkId": "pdss",
+              "text": "PDSS score",
+              "type": "integer"
+            },
+            {
+              "linkId": "pdq39",
+              "text": "PDQ-39 domain percentages",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "si",
+                  "text": "Social isolation",
+                  "type": "decimal"
+                },
+                {
+                  "linkId": "mobi",
+                  "text": "Mobility",
+                  "type": "decimal"
+                },
+                {
+                  "linkId": "adl",
+                  "text": "Activities of daily living",
+                  "type": "decimal"
+                },
+                {
+                  "linkId": "ew",
+                  "text": "Emotional well-being",
+                  "type": "decimal"
+                },
+                {
+                  "linkId": "stig",
+                  "text": "Stigma",
+                  "type": "decimal"
+                },
+                {
+                  "linkId": "su",
+                  "text": "Social support",
+                  "type": "decimal"
+                },
+                {
+                  "linkId": "kog",
+                  "text": "Cognition",
+                  "type": "decimal"
+                },
+                {
+                  "linkId": "kom",
+                  "text": "Communication",
+                  "type": "decimal"
+                },
+                {
+                  "linkId": "ku",
+                  "text": "Bodily discomfort",
+                  "type": "decimal"
+                }
+              ]
+            },
+            {
+              "linkId": "conditions",
+              "text": "Condition-specific motor summaries",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "stim_on_med_off",
+                  "text": "stim on med off",
+                  "type": "group",
+                  "item": [
+                    {
+                      "linkId": "berg-balance",
+                      "text": "Berg balance score",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "fog-ziegler",
+                      "text": "FOG Ziegler score",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "gait-rite-done",
+                      "text": "Gait Rite completed",
+                      "type": "boolean"
+                    },
+                    {
+                      "linkId": "walk-1-seconds",
+                      "text": "Walk 1 seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "walk-1-steps",
+                      "text": "Walk 1 steps",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-1-freezing",
+                      "text": "Walk 1 freezing episodes",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-2-seconds",
+                      "text": "Walk 2 seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "walk-2-steps",
+                      "text": "Walk 2 steps",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-2-freezing",
+                      "text": "Walk 2 freezing episodes",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "mean-seconds",
+                      "text": "Mean seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "mean-steps",
+                      "text": "Mean steps",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "mean-freezing",
+                      "text": "Mean/freezing total",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "schwab-england",
+                      "text": "Schwab and England percentage",
+                      "type": "integer"
+                    }
+                  ]
+                },
+                {
+                  "linkId": "stim_on_med_on",
+                  "text": "stim on med on",
+                  "type": "group",
+                  "item": [
+                    {
+                      "linkId": "berg-balance",
+                      "text": "Berg balance score",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "fog-ziegler",
+                      "text": "FOG Ziegler score",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "gait-rite-done",
+                      "text": "Gait Rite completed",
+                      "type": "boolean"
+                    },
+                    {
+                      "linkId": "walk-1-seconds",
+                      "text": "Walk 1 seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "walk-1-steps",
+                      "text": "Walk 1 steps",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-1-freezing",
+                      "text": "Walk 1 freezing episodes",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-2-seconds",
+                      "text": "Walk 2 seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "walk-2-steps",
+                      "text": "Walk 2 steps",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-2-freezing",
+                      "text": "Walk 2 freezing episodes",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "mean-seconds",
+                      "text": "Mean seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "mean-steps",
+                      "text": "Mean steps",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "mean-freezing",
+                      "text": "Mean/freezing total",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "schwab-england",
+                      "text": "Schwab and England percentage",
+                      "type": "integer"
+                    }
+                  ]
+                },
+                {
+                  "linkId": "stim_off_med_off",
+                  "text": "stim off med off",
+                  "type": "group",
+                  "item": [
+                    {
+                      "linkId": "berg-balance",
+                      "text": "Berg balance score",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "fog-ziegler",
+                      "text": "FOG Ziegler score",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "gait-rite-done",
+                      "text": "Gait Rite completed",
+                      "type": "boolean"
+                    },
+                    {
+                      "linkId": "walk-1-seconds",
+                      "text": "Walk 1 seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "walk-1-steps",
+                      "text": "Walk 1 steps",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-1-freezing",
+                      "text": "Walk 1 freezing episodes",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-2-seconds",
+                      "text": "Walk 2 seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "walk-2-steps",
+                      "text": "Walk 2 steps",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-2-freezing",
+                      "text": "Walk 2 freezing episodes",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "mean-seconds",
+                      "text": "Mean seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "mean-steps",
+                      "text": "Mean steps",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "mean-freezing",
+                      "text": "Mean/freezing total",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "schwab-england",
+                      "text": "Schwab and England percentage",
+                      "type": "integer"
+                    }
+                  ]
+                },
+                {
+                  "linkId": "stim_off_med_on",
+                  "text": "stim off med on",
+                  "type": "group",
+                  "item": [
+                    {
+                      "linkId": "berg-balance",
+                      "text": "Berg balance score",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "fog-ziegler",
+                      "text": "FOG Ziegler score",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "gait-rite-done",
+                      "text": "Gait Rite completed",
+                      "type": "boolean"
+                    },
+                    {
+                      "linkId": "walk-1-seconds",
+                      "text": "Walk 1 seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "walk-1-steps",
+                      "text": "Walk 1 steps",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-1-freezing",
+                      "text": "Walk 1 freezing episodes",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-2-seconds",
+                      "text": "Walk 2 seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "walk-2-steps",
+                      "text": "Walk 2 steps",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "walk-2-freezing",
+                      "text": "Walk 2 freezing episodes",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "mean-seconds",
+                      "text": "Mean seconds",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "mean-steps",
+                      "text": "Mean steps",
+                      "type": "decimal"
+                    },
+                    {
+                      "linkId": "mean-freezing",
+                      "text": "Mean/freezing total",
+                      "type": "integer"
+                    },
+                    {
+                      "linkId": "schwab-england",
+                      "text": "Schwab and England percentage",
+                      "type": "integer"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "bdi-ii",
+          "text": "BDI-II score",
+          "type": "integer"
+        },
+        {
+          "linkId": "fog-giladi",
+          "text": "Freezing score nach Giladi",
+          "type": "integer"
+        },
+        {
+          "linkId": "pdq-39",
+          "text": "PDQ-39 domain percentages",
+          "type": "group"
+        },
+        {
+          "linkId": "berg-balance",
+          "text": "Berg balance scores",
+          "type": "group"
+        },
+        {
+          "linkId": "fog-ziegler-summary",
+          "text": "FOG Ziegler summary scores",
+          "type": "group"
+        },
+        {
+          "linkId": "gait-14m",
+          "text": "14 meter gait test",
+          "type": "group"
+        },
+        {
+          "linkId": "schwab-england",
+          "text": "Schwab and England percentage",
+          "type": "group"
+        },
+        {
+          "linkId": "prae-op",
+          "text": "Prae OP selected on stimulation parameter sheet",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "linkId": "page-3",
+      "text": "MDS-UPDRS assessment sheet",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "mds-updrs-part-i-a",
+          "text": "MDS-UPDRS Part I A",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "1.1",
+              "text": "MDS-UPDRS 1.1 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.2",
+              "text": "MDS-UPDRS 1.2 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.3",
+              "text": "MDS-UPDRS 1.3 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.4",
+              "text": "MDS-UPDRS 1.4 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.5",
+              "text": "MDS-UPDRS 1.5 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.6",
+              "text": "MDS-UPDRS 1.6 score",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "mds-updrs-part-i-b",
+          "text": "MDS-UPDRS Part I B",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "1.7",
+              "text": "MDS-UPDRS 1.7 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.8",
+              "text": "MDS-UPDRS 1.8 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.9",
+              "text": "MDS-UPDRS 1.9 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.10",
+              "text": "MDS-UPDRS 1.10 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.11",
+              "text": "MDS-UPDRS 1.11 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.12",
+              "text": "MDS-UPDRS 1.12 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "1.13",
+              "text": "MDS-UPDRS 1.13 score",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "mds-updrs-part-ii",
+          "text": "MDS-UPDRS Part II",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "2.1",
+              "text": "MDS-UPDRS 2.1 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.2",
+              "text": "MDS-UPDRS 2.2 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.3",
+              "text": "MDS-UPDRS 2.3 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.4",
+              "text": "MDS-UPDRS 2.4 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.5",
+              "text": "MDS-UPDRS 2.5 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.6",
+              "text": "MDS-UPDRS 2.6 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.7",
+              "text": "MDS-UPDRS 2.7 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.8",
+              "text": "MDS-UPDRS 2.8 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.9",
+              "text": "MDS-UPDRS 2.9 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.10",
+              "text": "MDS-UPDRS 2.10 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.11",
+              "text": "MDS-UPDRS 2.11 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.12",
+              "text": "MDS-UPDRS 2.12 score",
+              "type": "integer"
+            },
+            {
+              "linkId": "2.13",
+              "text": "MDS-UPDRS 2.13 score",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "mds-updrs-part-iii",
+          "text": "MDS-UPDRS Part III",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "3.1",
+              "text": "MDS-UPDRS 3.1 condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.1-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.1-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.2",
+              "text": "MDS-UPDRS 3.2 condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.2-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.2-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.3a",
+              "text": "MDS-UPDRS 3.3a condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.3a-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.3a-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.3b",
+              "text": "MDS-UPDRS 3.3b condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.3b-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.3b-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.3c",
+              "text": "MDS-UPDRS 3.3c condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.3c-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.3c-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.3d",
+              "text": "MDS-UPDRS 3.3d condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.3d-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.3d-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.3e",
+              "text": "MDS-UPDRS 3.3e condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.3e-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.3e-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.4a",
+              "text": "MDS-UPDRS 3.4a condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.4a-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.4a-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.4b",
+              "text": "MDS-UPDRS 3.4b condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.4b-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.4b-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.5a",
+              "text": "MDS-UPDRS 3.5a condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.5a-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.5a-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.5b",
+              "text": "MDS-UPDRS 3.5b condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.5b-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.5b-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.6a",
+              "text": "MDS-UPDRS 3.6a condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.6a-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.6a-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.6b",
+              "text": "MDS-UPDRS 3.6b condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.6b-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.6b-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.7a",
+              "text": "MDS-UPDRS 3.7a condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.7a-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.7a-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.7b",
+              "text": "MDS-UPDRS 3.7b condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.7b-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.7b-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.8a",
+              "text": "MDS-UPDRS 3.8a condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.8a-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.8a-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.8b",
+              "text": "MDS-UPDRS 3.8b condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.8b-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.8b-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.9",
+              "text": "MDS-UPDRS 3.9 condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.9-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.9-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.10",
+              "text": "MDS-UPDRS 3.10 condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.10-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.10-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.11",
+              "text": "MDS-UPDRS 3.11 condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.11-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.11-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.12",
+              "text": "MDS-UPDRS 3.12 condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.12-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.12-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.13",
+              "text": "MDS-UPDRS 3.13 condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.13-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.13-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.14",
+              "text": "MDS-UPDRS 3.14 condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.14-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.14-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.15a",
+              "text": "MDS-UPDRS 3.15a condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.15a-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.15a-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.15b",
+              "text": "MDS-UPDRS 3.15b condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.15b-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.15b-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.16a",
+              "text": "MDS-UPDRS 3.16a condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.16a-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.16a-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.16b",
+              "text": "MDS-UPDRS 3.16b condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.16b-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.16b-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.17a",
+              "text": "MDS-UPDRS 3.17a condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.17a-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.17a-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.17b",
+              "text": "MDS-UPDRS 3.17b condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.17b-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.17b-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.17c",
+              "text": "MDS-UPDRS 3.17c condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.17c-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.17c-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.17d",
+              "text": "MDS-UPDRS 3.17d condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.17d-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.17d-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.17e",
+              "text": "MDS-UPDRS 3.17e condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.17e-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.17e-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "linkId": "3.18",
+              "text": "MDS-UPDRS 3.18 condition scores",
+              "type": "group",
+              "item": [
+                {
+                  "linkId": "3.18-a",
+                  "text": "Stimulation ON, Medikation OFF score",
+                  "type": "integer"
+                },
+                {
+                  "linkId": "3.18-b",
+                  "text": "Stimulation ON, Medikation ON score",
+                  "type": "integer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "mds-updrs-totals",
+          "text": "MDS-UPDRS page totals",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "part-ia-total",
+              "text": "Part I A total",
+              "type": "integer"
+            },
+            {
+              "linkId": "part-i-total",
+              "text": "Part I total",
+              "type": "integer"
+            },
+            {
+              "linkId": "part-ii-total",
+              "text": "Part II total",
+              "type": "integer"
+            },
+            {
+              "linkId": "part-iii-a-total",
+              "text": "Part III Stimulation ON Medikation OFF total",
+              "type": "integer"
+            },
+            {
+              "linkId": "part-iii-b-total",
+              "text": "Part III Stimulation ON Medikation ON total",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "checkboxes",
+          "text": "MDS-UPDRS header checkboxes",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "info-patient",
+              "text": "Patient information provided",
+              "type": "boolean"
+            },
+            {
+              "linkId": "questionnaire-patient",
+              "text": "Patient questionnaire provided",
+              "type": "boolean"
+            },
+            {
+              "linkId": "medication-yes",
+              "text": "Patient receives medication",
+              "type": "boolean"
+            },
+            {
+              "linkId": "clinical-off",
+              "text": "Clinical status OFF",
+              "type": "boolean"
+            },
+            {
+              "linkId": "clinical-on",
+              "text": "Clinical status ON",
+              "type": "boolean"
+            },
+            {
+              "linkId": "levodopa-yes",
+              "text": "Patient takes levodopa",
+              "type": "boolean"
+            },
+            {
+              "linkId": "dyskinesia-no-a",
+              "text": "Dyskinesia absent in condition A",
+              "type": "boolean"
+            },
+            {
+              "linkId": "dyskinesia-no-b",
+              "text": "Dyskinesia absent in condition B",
+              "type": "boolean"
+            },
+            {
+              "linkId": "dyskinesia-yes-a",
+              "text": "Dyskinesia present in condition A",
+              "type": "boolean"
+            },
+            {
+              "linkId": "dyskinesia-yes-b",
+              "text": "Dyskinesia present in condition B",
+              "type": "boolean"
+            },
+            {
+              "linkId": "influence-no-a",
+              "text": "No dyskinesia influence on rating in condition A",
+              "type": "boolean"
+            },
+            {
+              "linkId": "influence-no-b",
+              "text": "No dyskinesia influence on rating in condition B",
+              "type": "boolean"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "page-4",
+      "text": "MDS-UPDRS Part IV",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "4.1",
+          "text": "Dauer der Dyskinesien",
+          "type": "integer"
+        },
+        {
+          "linkId": "4.2",
+          "text": "Funktionelle Beeintraechtigung durch Dyskinesien",
+          "type": "integer"
+        },
+        {
+          "linkId": "4.3",
+          "text": "Dauer der OFF-Phase",
+          "type": "integer"
+        },
+        {
+          "linkId": "4.4",
+          "text": "Funktionelle Beeintraechtigung durch Fluktuationen",
+          "type": "integer"
+        },
+        {
+          "linkId": "4.5",
+          "text": "Komplexitaet der motorischen Fluktuationen",
+          "type": "integer"
+        },
+        {
+          "linkId": "4.6",
+          "text": "Schmerzhafte OFF-Stadium Dystonie",
+          "type": "integer"
+        },
+        {
+          "linkId": "part-iv-total",
+          "text": "MDS-UPDRS Part IV total, maximum 24",
+          "type": "integer"
+        },
+        {
+          "linkId": "part-iv-supporting-calculations",
+          "text": "Part IV supporting calculations",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "waking-hours",
+              "text": "Total waking hours",
+              "type": "integer"
+            },
+            {
+              "linkId": "dyskinesia-hours",
+              "text": "Hours with dyskinesia",
+              "type": "integer"
+            },
+            {
+              "linkId": "dyskinesia-percent",
+              "text": "Percentage of waking time with dyskinesia",
+              "type": "integer"
+            },
+            {
+              "linkId": "off-hours",
+              "text": "Hours in OFF state",
+              "type": "integer"
+            },
+            {
+              "linkId": "off-percent",
+              "text": "Percentage of waking time in OFF state",
+              "type": "integer"
+            },
+            {
+              "linkId": "dystonia-hours",
+              "text": "Hours with painful OFF dystonia",
+              "type": "integer"
+            },
+            {
+              "linkId": "dystonia-percent-of-off",
+              "text": "Percentage of OFF time with painful dystonia",
+              "type": "integer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "page-5",
+      "text": "Freezing of Gait Score (FOG)",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "fog-1",
+          "text": "Gehen: Start",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-1a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-1b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-1c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-1d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-2",
+          "text": "Gehen: Im Uhrzeigersinn 360 Grad drehen",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-2a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-2b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-2c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-2d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-3",
+          "text": "Gehen: Gegen Uhrzeiger 360 Grad drehen",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-3a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-3b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-3c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-3d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-4",
+          "text": "Gehen: Engstelle Tuer",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-4a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-4b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-4c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-4d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-5",
+          "text": "Tragen eines Tellers mit Wasserbecher: Start",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-5a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-5b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-5c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-5d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-6",
+          "text": "Tragen eines Tellers mit Wasserbecher: Im Uhrzeigersinn 360 Grad drehen",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-6a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-6b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-6c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-6d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-7",
+          "text": "Tragen eines Tellers mit Wasserbecher: Gegen Uhrzeiger 360 Grad drehen",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-7a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-7b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-7c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-7d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-8",
+          "text": "Tragen eines Tellers mit Wasserbecher: Engstelle Tuer",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-8a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-8b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-8c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-8d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-9",
+          "text": "Tragen und zusaetzlich Kopfrechnen: Start",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-9a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-9b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-9c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-9d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-10",
+          "text": "Tragen und zusaetzlich Kopfrechnen: Im Uhrzeigersinn 360 Grad drehen",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-10a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-10b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-10c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-10d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-11",
+          "text": "Tragen und zusaetzlich Kopfrechnen: Gegen Uhrzeiger 360 Grad drehen",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-11a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-11b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-11c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-11d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-12",
+          "text": "Tragen und zusaetzlich Kopfrechnen: Engstelle Tuer",
+          "type": "group",
+          "item": [
+            {
+              "linkId": "fog-12a",
+              "text": "Stimulation ON, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-12b",
+              "text": "Stimulation ON, Medikation ON score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-12c",
+              "text": "Stimulation OFF, Medikation OFF score 0-3",
+              "type": "integer"
+            },
+            {
+              "linkId": "fog-12d",
+              "text": "Stimulation OFF, Medikation ON score 0-3",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "linkId": "fog-total-a",
+          "text": "FOG Gesamtscore Stimulation ON, Medikation OFF, Summe 1-12, max 36",
+          "type": "integer"
+        },
+        {
+          "linkId": "fog-total-b",
+          "text": "FOG Gesamtscore Stimulation ON, Medikation ON, Summe 1-12, max 36",
+          "type": "integer"
+        },
+        {
+          "linkId": "fog-total-c",
+          "text": "FOG Gesamtscore Stimulation OFF, Medikation OFF, Summe 1-12, max 36",
+          "type": "integer"
+        },
+        {
+          "linkId": "fog-total-d",
+          "text": "FOG Gesamtscore Stimulation OFF, Medikation ON, Summe 1-12, max 36",
+          "type": "integer"
+        }
+      ]
+    }
+  ]
+}

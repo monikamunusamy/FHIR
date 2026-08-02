@@ -1,0 +1,159 @@
+{
+  "description": "Field-level visual-language prompts adapted from Chris's previous evaluation notebook. Each entry asks one question on one generated PDF page image and maps the answer back to a FHIR QuestionnaireResponse path.",
+  "fields": [
+    {
+      "field": "patient_id",
+      "fhirPath": "page-1.patient-id",
+      "page": 1,
+      "type": "string",
+      "prompt": "Read the handwritten value on the ID line. Answer only with the ID number."
+    },
+    {
+      "field": "exam_date",
+      "fhirPath": "page-1.exam-date",
+      "page": 1,
+      "type": "date",
+      "prompt": "Read the handwritten value on the Datum line. Answer only with the date in DD.MM.YYYY format."
+    },
+    {
+      "field": "op_date",
+      "fhirPath": "page-1.op-date",
+      "page": 1,
+      "type": "date",
+      "prompt": "Read only the handwritten date on the OP Datum line. Do not read the Geburtsdatum or any date below it. Answer only with the OP Datum date in DD.MM.YYYY format."
+    },
+    {
+      "field": "birth_date",
+      "fhirPath": "page-1.birth-date",
+      "page": 1,
+      "type": "date",
+      "prompt": "Read the handwritten value on the Geburtsdatum line. Answer only with the date in DD.MM.YYYY format."
+    },
+    {
+      "field": "motilium_time",
+      "fhirPath": "page-1.medication.motilium-time",
+      "page": 1,
+      "type": "time",
+      "prompt": "Read the handwritten Motilium (Domperidon) time. Answer only with the time in HH:MM format."
+    },
+    {
+      "field": "madopar_dose",
+      "fhirPath": "page-1.medication.madopar-dose",
+      "page": 1,
+      "type": "integer",
+      "prompt": "Read the handwritten Madopar LT dose in mg. Answer only with a single number."
+    },
+    {
+      "field": "madopar_time",
+      "fhirPath": "page-1.medication.madopar-time",
+      "page": 1,
+      "type": "time",
+      "prompt": "Read the handwritten Madopar LT time. Answer only with the time in HH:MM format."
+    },
+    {
+      "field": "dbs_system",
+      "fhirPath": "page-2.dbs-system",
+      "page": 2,
+      "type": "string",
+      "prompt": "Read the handwritten DBS stimulation system name. Answer only with the system name."
+    },
+    {
+      "field": "program_number",
+      "fhirPath": "page-2.program-number",
+      "page": 2,
+      "type": "integer",
+      "prompt": "Read only the handwritten digit inside the small Programm box at the top of the stimulation table. Ignore printed words such as Links, Rechts, Model, STN, VIM, and GPI. Answer only with one digit."
+    },
+    {
+      "field": "left_contact",
+      "fhirPath": "page-2.dbs-left.left-contact",
+      "page": 2,
+      "type": "string",
+      "prompt": "Read only the handwritten contact/model value on the Links row, after the printed C+ cell. Ignore the Rechts row and ignore pulse width, Hz, and mA values. Answer only with the contact value, for example E -3 (A3,C)."
+    },
+    {
+      "field": "right_contact",
+      "fhirPath": "page-2.dbs-right.right-contact",
+      "page": 2,
+      "type": "string",
+      "prompt": "Read only the handwritten contact/model value on the Rechts row, after the printed C+ cell. Ignore the Links row and ignore pulse width, Hz, and mA values. Answer only with the contact value, for example E -10 (A3,C)."
+    },
+    {
+      "field": "moca",
+      "fhirPath": "page-2.moca",
+      "page": 2,
+      "type": "integer",
+      "prompt": "Read the handwritten numerator for MOCA, immediately before the printed /30. Ignore other rows. Answer only with a single number between 0 and 30."
+    },
+    {
+      "field": "mattis",
+      "fhirPath": "page-2.mattis",
+      "page": 2,
+      "type": "integer",
+      "prompt": "Read the handwritten numerator for Mattis-Skala, immediately before the printed /144. Ignore other rows. Answer only with a single number between 0 and 144."
+    },
+    {
+      "field": "bdi_ii",
+      "fhirPath": "page-2.page-2-summary.bdi-ii",
+      "page": 2,
+      "type": "integer",
+      "prompt": "Read the handwritten numerator for BDI II, immediately before the printed /63. Ignore other rows. Answer only with a single number."
+    },
+    {
+      "field": "fog_q",
+      "fhirPath": "page-2.page-2-summary.fog-q",
+      "page": 2,
+      "type": "integer",
+      "prompt": "Read the handwritten numerator for FOG questionnaire, immediately before the printed /24. Ignore other rows. Answer only with a single number."
+    },
+    {
+      "field": "updrs_part_iv_4_1",
+      "fhirPath": "page-4.4.1",
+      "page": 4,
+      "type": "integer",
+      "prompt": "What is the handwritten score for MDS-UPDRS Part IV item 4.1? Answer only with a single number between 0 and 4."
+    },
+    {
+      "field": "updrs_part_iv_4_3",
+      "fhirPath": "page-4.4.3",
+      "page": 4,
+      "type": "integer",
+      "prompt": "What is the handwritten score for MDS-UPDRS Part IV item 4.3? Answer only with a single number between 0 and 4."
+    },
+    {
+      "field": "updrs_part_iv_total",
+      "fhirPath": "page-4.part-iv-total",
+      "page": 4,
+      "type": "integer",
+      "prompt": "What is the handwritten Summe Teil IV total? Answer only with a single number."
+    },
+    {
+      "field": "fog_total_a",
+      "fhirPath": "page-5.fog-total-a",
+      "page": 5,
+      "type": "integer",
+      "prompt": "What is the handwritten Gesamtscore total in the first score column? Answer only with a single number."
+    },
+    {
+      "field": "fog_total_b",
+      "fhirPath": "page-5.fog-total-b",
+      "page": 5,
+      "type": "integer",
+      "prompt": "What is the handwritten Gesamtscore total in the second score column? Answer only with a single number."
+    },
+    {
+      "field": "fog_total_c",
+      "fhirPath": "page-5.fog-total-c",
+      "page": 5,
+      "type": "integer",
+      "prompt": "What is the handwritten Gesamtscore total in the third score column? Answer only with a single number."
+    },
+    {
+      "field": "fog_total_d",
+      "fhirPath": "page-5.fog-total-d",
+      "page": 5,
+      "type": "integer",
+      "prompt": "What is the handwritten Gesamtscore total in the fourth score column? Answer only with a single number."
+    }
+  ]
+}

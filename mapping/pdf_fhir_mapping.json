@@ -1,0 +1,2907 @@
+{
+  "version": 1,
+  "description": "Initial mapping between generated case data, FHIR QuestionnaireResponse linkIds, and PDF output positions.",
+  "coordinateSystem": "PDF points",
+  "pages": [
+    {
+      "pageIndex": 0,
+      "label": "Page 1 - patient and medication info",
+      "preview": "/rendered_forms/mds_reference_previews/template_page_1.png",
+      "fields": [
+        {
+          "id": "page1.patient-id",
+          "fhirLinkId": "page-1.patient-id",
+          "sourcePath": "case_id",
+          "pdfKey": "HEADER_FIELDS[0].id",
+          "type": "string",
+          "x": 430,
+          "y": 55,
+          "width": 105
+        },
+        {
+          "id": "page1.exam-date",
+          "fhirLinkId": "page-1.exam-date",
+          "sourcePath": "exam_date",
+          "pdfKey": "HEADER_FIELDS[0].date",
+          "type": "date",
+          "x": 430,
+          "y": 96,
+          "width": 120
+        },
+        {
+          "id": "page1.examiner",
+          "fhirLinkId": "page-1.examiner",
+          "sourcePath": "examiner",
+          "pdfKey": "HEADER_FIELDS[0].examiner",
+          "type": "string",
+          "x": 430,
+          "y": 121,
+          "width": 120
+        },
+        {
+          "id": "page1.op-date",
+          "fhirLinkId": "page-1.op-date",
+          "sourcePath": "op_date",
+          "pdfKey": "PAGE_1_DATES.op_date",
+          "type": "date",
+          "x": 205,
+          "y": 243,
+          "width": 130
+        },
+        {
+          "id": "page1.birth-date",
+          "fhirLinkId": "page-1.birth-date",
+          "sourcePath": "birth_date",
+          "pdfKey": "PAGE_1_DATES.birth_date",
+          "type": "date",
+          "x": 205,
+          "y": 279,
+          "width": 130
+        },
+        {
+          "id": "page1.motilium-time",
+          "fhirLinkId": "page-1.medication.motilium-time",
+          "sourcePath": "motilium_time",
+          "pdfKey": "PAGE_1_MEDICATION.motilium_time",
+          "type": "time",
+          "x": 493,
+          "y": 139,
+          "width": 42
+        },
+        {
+          "id": "page1.t1-time",
+          "fhirLinkId": "page-1.medication.t1-time",
+          "sourcePath": "t1_time",
+          "pdfKey": "PAGE_1_MEDICATION.t1_time",
+          "type": "time",
+          "x": 430,
+          "y": 163,
+          "width": 58
+        },
+        {
+          "id": "page1.madopar-dose",
+          "fhirLinkId": "page-1.medication.madopar-dose",
+          "sourcePath": "madopar_dose_mg",
+          "pdfKey": "PAGE_1_MEDICATION.madopar_dose",
+          "type": "integer",
+          "x": 420,
+          "y": 214,
+          "width": 26
+        },
+        {
+          "id": "page1.madopar-time",
+          "fhirLinkId": "page-1.medication.madopar-time",
+          "sourcePath": "madopar_time",
+          "pdfKey": "PAGE_1_MEDICATION.madopar_time",
+          "type": "time",
+          "x": 480,
+          "y": 214,
+          "width": 42
+        },
+        {
+          "id": "page1.t2-time",
+          "fhirLinkId": "page-1.medication.t2-time",
+          "sourcePath": "t2_time",
+          "pdfKey": "PAGE_1_MEDICATION.t2_time",
+          "type": "time",
+          "x": 430,
+          "y": 240,
+          "width": 58
+        },
+        {
+          "id": "page1.motor-scores-done",
+          "fhirLinkId": "page-1.contents-checklist.motor-scores-done",
+          "sourcePath": "motor_scores_done",
+          "pdfKey": "PAGE_1_CHECKBOXES.motor_scores_done",
+          "type": "boolean",
+          "x": 474,
+          "y": 367,
+          "width": 14
+        },
+        {
+          "id": "page1.moca-done",
+          "fhirLinkId": "page-1.contents-checklist.moca-done",
+          "sourcePath": "moca_done",
+          "pdfKey": "PAGE_1_CHECKBOXES.moca_done",
+          "type": "boolean",
+          "x": 474,
+          "y": 505,
+          "width": 14
+        },
+        {
+          "id": "page1.mattis-done",
+          "fhirLinkId": "page-1.contents-checklist.mattis-done",
+          "sourcePath": "mattis_done",
+          "pdfKey": "PAGE_1_CHECKBOXES.mattis_done",
+          "type": "boolean",
+          "x": 474,
+          "y": 525,
+          "width": 14
+        },
+        {
+          "id": "page1.patient-questionnaires-done",
+          "fhirLinkId": "page-1.contents-checklist.patient-questionnaires-done",
+          "sourcePath": "patient_questionnaires_done",
+          "pdfKey": "PAGE_1_CHECKBOXES.patient_questionnaires_done",
+          "type": "boolean",
+          "x": 474,
+          "y": 557,
+          "width": 14
+        },
+        {
+          "id": "page1.medication-plan-done",
+          "fhirLinkId": "page-1.contents-checklist.medication-plan-done",
+          "sourcePath": "medication_plan_done",
+          "pdfKey": "PAGE_1_CHECKBOXES.medication_plan_done",
+          "type": "boolean",
+          "x": 474,
+          "y": 760,
+          "width": 14
+        }
+      ],
+      "previewFilled": "/rendered_forms/mds_reference_previews/template_page_1.png"
+    },
+    {
+      "pageIndex": 1,
+      "label": "Page 2 - stimulation and summary scores",
+      "preview": "/rendered_forms/mds_reference_previews/template_page_2.png",
+      "fields": [
+        {
+          "id": "page2.patient-id",
+          "fhirLinkId": "page-1.patient-id",
+          "sourcePath": "case_id",
+          "pdfKey": "HEADER_FIELDS[1].id",
+          "type": "string",
+          "x": 370,
+          "y": 45,
+          "width": 105
+        },
+        {
+          "id": "page2.exam-date",
+          "fhirLinkId": "page-1.exam-date",
+          "sourcePath": "exam_date",
+          "pdfKey": "HEADER_FIELDS[1].date",
+          "type": "date",
+          "x": 370,
+          "y": 68,
+          "width": 120
+        },
+        {
+          "id": "page2.dbs-system",
+          "fhirLinkId": "page-2.dbs-system",
+          "sourcePath": "dbs_system",
+          "pdfKey": "PAGE_2_STIMULATION.dbs_system",
+          "type": "string",
+          "x": 230,
+          "y": 106,
+          "width": 88
+        },
+        {
+          "id": "page2.program-number",
+          "fhirLinkId": "page-2.program-number",
+          "sourcePath": "program_number",
+          "pdfKey": "PAGE_2_STIMULATION.program_number",
+          "type": "integer",
+          "x": 140,
+          "y": 130,
+          "width": 18
+        },
+        {
+          "id": "page2.left-polarity",
+          "fhirLinkId": "page-2.dbs-left.left-polarity",
+          "sourcePath": "left_polarity",
+          "pdfKey": "PAGE_2_STIMULATION.left_polarity",
+          "type": "string",
+          "x": 204,
+          "y": 151,
+          "width": 24
+        },
+        {
+          "id": "page2.right-polarity",
+          "fhirLinkId": "page-2.dbs-right.right-polarity",
+          "sourcePath": "right_polarity",
+          "pdfKey": "PAGE_2_STIMULATION.right_polarity",
+          "type": "string",
+          "x": 204,
+          "y": 170,
+          "width": 24
+        },
+        {
+          "id": "page2.left-contact",
+          "fhirLinkId": "page-2.dbs-left.left-contact",
+          "sourcePath": "left_contact",
+          "pdfKey": "PAGE_2_STIMULATION.left_contact",
+          "type": "string",
+          "x": 238,
+          "y": 150,
+          "width": 92
+        },
+        {
+          "id": "page2.right-contact",
+          "fhirLinkId": "page-2.dbs-right.right-contact",
+          "sourcePath": "right_contact",
+          "pdfKey": "PAGE_2_STIMULATION.right_contact",
+          "type": "string",
+          "x": 238,
+          "y": 169,
+          "width": 92
+        },
+        {
+          "id": "page2.left-pulse-width-us",
+          "fhirLinkId": "page-2.dbs-left.left-pulse-width-us",
+          "sourcePath": "left_pulse_width_us",
+          "pdfKey": "PAGE_2_STIMULATION.left_pulse_width_us",
+          "type": "integer",
+          "x": 406,
+          "y": 151,
+          "width": 24
+        },
+        {
+          "id": "page2.right-pulse-width-us",
+          "fhirLinkId": "page-2.dbs-right.right-pulse-width-us",
+          "sourcePath": "right_pulse_width_us",
+          "pdfKey": "PAGE_2_STIMULATION.right_pulse_width_us",
+          "type": "integer",
+          "x": 406,
+          "y": 170,
+          "width": 24
+        },
+        {
+          "id": "page2.left-frequency-hz",
+          "fhirLinkId": "page-2.dbs-left.left-frequency-hz",
+          "sourcePath": "left_frequency_hz",
+          "pdfKey": "PAGE_2_STIMULATION.left_frequency_hz",
+          "type": "integer",
+          "x": 466,
+          "y": 151,
+          "width": 24
+        },
+        {
+          "id": "page2.right-frequency-hz",
+          "fhirLinkId": "page-2.dbs-right.right-frequency-hz",
+          "sourcePath": "right_frequency_hz",
+          "pdfKey": "PAGE_2_STIMULATION.right_frequency_hz",
+          "type": "integer",
+          "x": 466,
+          "y": 170,
+          "width": 24
+        },
+        {
+          "id": "page2.left-amplitude-ma",
+          "fhirLinkId": "page-2.dbs-left.left-amplitude-ma",
+          "sourcePath": "left_amplitude_ma",
+          "pdfKey": "PAGE_2_STIMULATION.left_amplitude_ma",
+          "type": "decimal",
+          "x": 508,
+          "y": 151,
+          "width": 30
+        },
+        {
+          "id": "page2.right-amplitude-ma",
+          "fhirLinkId": "page-2.dbs-right.right-amplitude-ma",
+          "sourcePath": "right_amplitude_ma",
+          "pdfKey": "PAGE_2_STIMULATION.right_amplitude_ma",
+          "type": "decimal",
+          "x": 508,
+          "y": 170,
+          "width": 30
+        },
+        {
+          "id": "page2.left-stn",
+          "fhirLinkId": "page-2.dbs-left.left-target",
+          "sourcePath": "left_stn",
+          "pdfKey": "PAGE_2_TARGET_CIRCLES.left_stn",
+          "type": "string",
+          "x": 91,
+          "y": 151,
+          "width": 30
+        },
+        {
+          "id": "page2.right-stn",
+          "fhirLinkId": "page-2.dbs-right.right-target",
+          "sourcePath": "right_stn",
+          "pdfKey": "PAGE_2_TARGET_CIRCLES.right_stn",
+          "type": "string",
+          "x": 91,
+          "y": 170,
+          "width": 30
+        },
+        {
+          "id": "page2.prae-op",
+          "fhirLinkId": "page-2.prae-op",
+          "sourcePath": "prae_op",
+          "pdfKey": "PAGE_2_EXTRA_CIRCLES.prae_op",
+          "type": "boolean",
+          "x": 360,
+          "y": 115,
+          "width": 50
+        },
+        {
+          "id": "page2.moca",
+          "fhirLinkId": "page-2.moca",
+          "sourcePath": "moca_score",
+          "pdfKey": "PAGE_2_SUMMARY.moca_score",
+          "type": "integer",
+          "x": 190,
+          "y": 230,
+          "width": 35
+        },
+        {
+          "id": "page2.mattis",
+          "fhirLinkId": "page-2.mattis",
+          "sourcePath": "mattis_score",
+          "pdfKey": "PAGE_2_SUMMARY.mattis_score",
+          "type": "integer",
+          "x": 190,
+          "y": 255,
+          "width": 42
+        },
+        {
+          "id": "page2.bdi-ii",
+          "fhirLinkId": "page-2.page-2-summary.bdi-ii",
+          "sourcePath": "page2_summary.bdi_ii",
+          "pdfKey": "PAGE_2_SUMMARY_TOTALS.bdi_ii",
+          "type": "integer",
+          "x": 193,
+          "y": 279,
+          "width": 35
+        },
+        {
+          "id": "page2.fog-q",
+          "fhirLinkId": "page-2.page-2-summary.fog-q",
+          "sourcePath": "page2_summary.fog_q",
+          "pdfKey": "PAGE_2_SUMMARY_TOTALS.fog_q",
+          "type": "integer",
+          "x": 193,
+          "y": 302,
+          "width": 35
+        },
+        {
+          "id": "page2.nms",
+          "fhirLinkId": "page-2.page-2-summary.nms",
+          "sourcePath": "page2_summary.nms",
+          "pdfKey": "PAGE_2_SUMMARY_TOTALS.nms",
+          "type": "integer",
+          "x": 193,
+          "y": 325,
+          "width": 35
+        },
+        {
+          "id": "page2.ipq-icd",
+          "fhirLinkId": "page-2.page-2-summary.ipq-icd",
+          "sourcePath": "page2_summary.ipq_icd",
+          "pdfKey": "PAGE_2_SUMMARY_TOTALS.ipq_icd",
+          "type": "integer",
+          "x": 193,
+          "y": 358,
+          "width": 35
+        },
+        {
+          "id": "page2.ipq",
+          "fhirLinkId": "page-2.page-2-summary.ipq",
+          "sourcePath": "page2_summary.ipq",
+          "pdfKey": "PAGE_2_SUMMARY_TOTALS.ipq",
+          "type": "integer",
+          "x": 193,
+          "y": 393,
+          "width": 35
+        },
+        {
+          "id": "page2.lars",
+          "fhirLinkId": "page-2.page-2-summary.lars",
+          "sourcePath": "page2_summary.lars",
+          "pdfKey": "PAGE_2_SUMMARY_TOTALS.lars",
+          "type": "integer",
+          "x": 193,
+          "y": 390,
+          "width": 35
+        },
+        {
+          "id": "page2.mfis",
+          "fhirLinkId": "page-2.page-2-summary.mfis",
+          "sourcePath": "page2_summary.mfis",
+          "pdfKey": "PAGE_2_SUMMARY_TOTALS.mfis",
+          "type": "integer",
+          "x": 305,
+          "y": 390,
+          "width": 35
+        },
+        {
+          "id": "page2.pdss",
+          "fhirLinkId": "page-2.page-2-summary.pdss",
+          "sourcePath": "page2_summary.pdss",
+          "pdfKey": "PAGE_2_SUMMARY_TOTALS.pdss",
+          "type": "integer",
+          "x": 430,
+          "y": 390,
+          "width": 35
+        },
+        {
+          "id": "page2.pdq39-si",
+          "fhirLinkId": "page-2.page-2-summary.pdq39.si",
+          "sourcePath": "page2_summary.pdq39.si",
+          "pdfKey": "PAGE_2_PDQ39.si",
+          "type": "decimal",
+          "x": 158,
+          "y": 430,
+          "width": 33
+        },
+        {
+          "id": "page2.pdq39-mobi",
+          "fhirLinkId": "page-2.page-2-summary.pdq39.mobi",
+          "sourcePath": "page2_summary.pdq39.mobi",
+          "pdfKey": "PAGE_2_PDQ39.mobi",
+          "type": "decimal",
+          "x": 204,
+          "y": 430,
+          "width": 33
+        },
+        {
+          "id": "page2.pdq39-adl",
+          "fhirLinkId": "page-2.page-2-summary.pdq39.adl",
+          "sourcePath": "page2_summary.pdq39.adl",
+          "pdfKey": "PAGE_2_PDQ39.adl",
+          "type": "decimal",
+          "x": 251,
+          "y": 430,
+          "width": 33
+        },
+        {
+          "id": "page2.pdq39-ew",
+          "fhirLinkId": "page-2.page-2-summary.pdq39.ew",
+          "sourcePath": "page2_summary.pdq39.ew",
+          "pdfKey": "PAGE_2_PDQ39.ew",
+          "type": "decimal",
+          "x": 295,
+          "y": 430,
+          "width": 33
+        },
+        {
+          "id": "page2.pdq39-stig",
+          "fhirLinkId": "page-2.page-2-summary.pdq39.stig",
+          "sourcePath": "page2_summary.pdq39.stig",
+          "pdfKey": "PAGE_2_PDQ39.stig",
+          "type": "decimal",
+          "x": 337,
+          "y": 430,
+          "width": 33
+        },
+        {
+          "id": "page2.pdq39-su",
+          "fhirLinkId": "page-2.page-2-summary.pdq39.su",
+          "sourcePath": "page2_summary.pdq39.su",
+          "pdfKey": "PAGE_2_PDQ39.su",
+          "type": "decimal",
+          "x": 379,
+          "y": 430,
+          "width": 33
+        },
+        {
+          "id": "page2.pdq39-kog",
+          "fhirLinkId": "page-2.page-2-summary.pdq39.kog",
+          "sourcePath": "page2_summary.pdq39.kog",
+          "pdfKey": "PAGE_2_PDQ39.kog",
+          "type": "decimal",
+          "x": 421,
+          "y": 430,
+          "width": 33
+        },
+        {
+          "id": "page2.pdq39-kom",
+          "fhirLinkId": "page-2.page-2-summary.pdq39.kom",
+          "sourcePath": "page2_summary.pdq39.kom",
+          "pdfKey": "PAGE_2_PDQ39.kom",
+          "type": "decimal",
+          "x": 465,
+          "y": 430,
+          "width": 33
+        },
+        {
+          "id": "page2.pdq39-ku",
+          "fhirLinkId": "page-2.page-2-summary.pdq39.ku",
+          "sourcePath": "page2_summary.pdq39.ku",
+          "pdfKey": "PAGE_2_PDQ39.ku",
+          "type": "decimal",
+          "x": 495,
+          "y": 430,
+          "width": 33
+        },
+        {
+          "id": "page2.stim-on-med-off.berg-balance",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.berg-balance",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.berg_balance",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.berg_balance",
+          "type": "integer",
+          "x": 176,
+          "y": 511,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.fog-ziegler",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.fog-ziegler",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.fog_ziegler",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.fog_ziegler",
+          "type": "integer",
+          "x": 176,
+          "y": 535,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.walk-1-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.walk-1-seconds",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.walk_1_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.walk_1_seconds",
+          "type": "decimal",
+          "x": 161,
+          "y": 613,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.walk-1-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.walk-1-steps",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.walk_1_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.walk_1_steps",
+          "type": "integer",
+          "x": 161,
+          "y": 626,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.walk-1-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.walk-1-freezing",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.walk_1_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.walk_1_freezing",
+          "type": "integer",
+          "x": 161,
+          "y": 639,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.walk-2-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.walk-2-seconds",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.walk_2_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.walk_2_seconds",
+          "type": "decimal",
+          "x": 161,
+          "y": 676,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.walk-2-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.walk-2-steps",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.walk_2_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.walk_2_steps",
+          "type": "integer",
+          "x": 161,
+          "y": 689,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.walk-2-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.walk-2-freezing",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.walk_2_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.walk_2_freezing",
+          "type": "integer",
+          "x": 161,
+          "y": 702,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.mean-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.mean-seconds",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.mean_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.mean_seconds",
+          "type": "decimal",
+          "x": 161,
+          "y": 718,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.mean-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.mean-steps",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.mean_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.mean_steps",
+          "type": "decimal",
+          "x": 161,
+          "y": 731,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.mean-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.mean-freezing",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.mean_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.mean_freezing",
+          "type": "decimal",
+          "x": 161,
+          "y": 744,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.schwab-england",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.schwab-england",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.schwab_england",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_off + PAGE_2_CONDITION_ROWS.schwab_england",
+          "type": "integer",
+          "x": 176,
+          "y": 770,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.berg-balance",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.berg-balance",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.berg_balance",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.berg_balance",
+          "type": "integer",
+          "x": 275,
+          "y": 511,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.fog-ziegler",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.fog-ziegler",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.fog_ziegler",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.fog_ziegler",
+          "type": "integer",
+          "x": 275,
+          "y": 535,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.walk-1-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.walk-1-seconds",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.walk_1_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.walk_1_seconds",
+          "type": "decimal",
+          "x": 260,
+          "y": 613,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.walk-1-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.walk-1-steps",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.walk_1_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.walk_1_steps",
+          "type": "integer",
+          "x": 260,
+          "y": 626,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.walk-1-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.walk-1-freezing",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.walk_1_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.walk_1_freezing",
+          "type": "integer",
+          "x": 260,
+          "y": 639,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.walk-2-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.walk-2-seconds",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.walk_2_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.walk_2_seconds",
+          "type": "decimal",
+          "x": 260,
+          "y": 676,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.walk-2-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.walk-2-steps",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.walk_2_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.walk_2_steps",
+          "type": "integer",
+          "x": 260,
+          "y": 689,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.walk-2-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.walk-2-freezing",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.walk_2_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.walk_2_freezing",
+          "type": "integer",
+          "x": 260,
+          "y": 702,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.mean-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.mean-seconds",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.mean_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.mean_seconds",
+          "type": "decimal",
+          "x": 260,
+          "y": 718,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.mean-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.mean-steps",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.mean_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.mean_steps",
+          "type": "decimal",
+          "x": 260,
+          "y": 731,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.mean-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.mean-freezing",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.mean_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.mean_freezing",
+          "type": "decimal",
+          "x": 260,
+          "y": 744,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-on.schwab-england",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.schwab-england",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.schwab_england",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_on_med_on + PAGE_2_CONDITION_ROWS.schwab_england",
+          "type": "integer",
+          "x": 275,
+          "y": 770,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.berg-balance",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.berg-balance",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.berg_balance",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.berg_balance",
+          "type": "integer",
+          "x": 382,
+          "y": 511,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.fog-ziegler",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.fog-ziegler",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.fog_ziegler",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.fog_ziegler",
+          "type": "integer",
+          "x": 382,
+          "y": 535,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.walk-1-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.walk-1-seconds",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.walk_1_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.walk_1_seconds",
+          "type": "decimal",
+          "x": 367,
+          "y": 613,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.walk-1-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.walk-1-steps",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.walk_1_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.walk_1_steps",
+          "type": "integer",
+          "x": 367,
+          "y": 626,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.walk-1-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.walk-1-freezing",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.walk_1_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.walk_1_freezing",
+          "type": "integer",
+          "x": 367,
+          "y": 639,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.walk-2-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.walk-2-seconds",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.walk_2_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.walk_2_seconds",
+          "type": "decimal",
+          "x": 367,
+          "y": 676,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.walk-2-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.walk-2-steps",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.walk_2_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.walk_2_steps",
+          "type": "integer",
+          "x": 367,
+          "y": 689,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.walk-2-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.walk-2-freezing",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.walk_2_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.walk_2_freezing",
+          "type": "integer",
+          "x": 367,
+          "y": 702,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.mean-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.mean-seconds",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.mean_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.mean_seconds",
+          "type": "decimal",
+          "x": 367,
+          "y": 718,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.mean-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.mean-steps",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.mean_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.mean_steps",
+          "type": "decimal",
+          "x": 367,
+          "y": 731,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.mean-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.mean-freezing",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.mean_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.mean_freezing",
+          "type": "decimal",
+          "x": 367,
+          "y": 744,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-off.schwab-england",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.schwab-england",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.schwab_england",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_off + PAGE_2_CONDITION_ROWS.schwab_england",
+          "type": "integer",
+          "x": 382,
+          "y": 770,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.berg-balance",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.berg-balance",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.berg_balance",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.berg_balance",
+          "type": "integer",
+          "x": 474,
+          "y": 511,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.fog-ziegler",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.fog-ziegler",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.fog_ziegler",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.fog_ziegler",
+          "type": "integer",
+          "x": 474,
+          "y": 535,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.walk-1-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.walk-1-seconds",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.walk_1_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.walk_1_seconds",
+          "type": "decimal",
+          "x": 459,
+          "y": 613,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.walk-1-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.walk-1-steps",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.walk_1_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.walk_1_steps",
+          "type": "integer",
+          "x": 459,
+          "y": 626,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.walk-1-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.walk-1-freezing",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.walk_1_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.walk_1_freezing",
+          "type": "integer",
+          "x": 459,
+          "y": 639,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.walk-2-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.walk-2-seconds",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.walk_2_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.walk_2_seconds",
+          "type": "decimal",
+          "x": 459,
+          "y": 676,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.walk-2-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.walk-2-steps",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.walk_2_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.walk_2_steps",
+          "type": "integer",
+          "x": 459,
+          "y": 689,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.walk-2-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.walk-2-freezing",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.walk_2_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.walk_2_freezing",
+          "type": "integer",
+          "x": 459,
+          "y": 702,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.mean-seconds",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.mean-seconds",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.mean_seconds",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.mean_seconds",
+          "type": "decimal",
+          "x": 459,
+          "y": 718,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.mean-steps",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.mean-steps",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.mean_steps",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.mean_steps",
+          "type": "decimal",
+          "x": 459,
+          "y": 731,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.mean-freezing",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.mean-freezing",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.mean_freezing",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.mean_freezing",
+          "type": "decimal",
+          "x": 459,
+          "y": 744,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-off-med-on.schwab-england",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.schwab-england",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.schwab_england",
+          "pdfKey": "PAGE_2_CONDITION_COLUMNS.stim_off_med_on + PAGE_2_CONDITION_ROWS.schwab_england",
+          "type": "integer",
+          "x": 474,
+          "y": 770,
+          "width": 34
+        },
+        {
+          "id": "page2.stim-on-med-off.gait-rite-done",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_off.gait-rite-done",
+          "sourcePath": "page2_summary.conditions.stim_on_med_off.gait_rite_done",
+          "pdfKey": "PAGE_2_GAIT_CHECKBOXES.stim_on_med_off",
+          "type": "boolean",
+          "x": 194,
+          "y": 563.5,
+          "width": 14
+        },
+        {
+          "id": "page2.stim-on-med-on.gait-rite-done",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_on_med_on.gait-rite-done",
+          "sourcePath": "page2_summary.conditions.stim_on_med_on.gait_rite_done",
+          "pdfKey": "PAGE_2_GAIT_CHECKBOXES.stim_on_med_on",
+          "type": "boolean",
+          "x": 293,
+          "y": 563.5,
+          "width": 14
+        },
+        {
+          "id": "page2.stim-off-med-off.gait-rite-done",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_off.gait-rite-done",
+          "sourcePath": "page2_summary.conditions.stim_off_med_off.gait_rite_done",
+          "pdfKey": "PAGE_2_GAIT_CHECKBOXES.stim_off_med_off",
+          "type": "boolean",
+          "x": 400,
+          "y": 563.5,
+          "width": 14
+        },
+        {
+          "id": "page2.stim-off-med-on.gait-rite-done",
+          "fhirLinkId": "page-2.page-2-summary.conditions.stim_off_med_on.gait-rite-done",
+          "sourcePath": "page2_summary.conditions.stim_off_med_on.gait_rite_done",
+          "pdfKey": "PAGE_2_GAIT_CHECKBOXES.stim_off_med_on",
+          "type": "boolean",
+          "x": 492,
+          "y": 563.5,
+          "width": 14
+        }
+      ],
+      "previewFilled": "/rendered_forms/mds_reference_previews/template_page_2.png"
+    },
+    {
+      "pageIndex": 2,
+      "label": "Page 3 - MDS-UPDRS I to III",
+      "preview": "/rendered_forms/mds_reference_previews/template_page_3.png",
+      "fields": [
+        {
+          "id": "page3.patient-id",
+          "fhirLinkId": "page-1.patient-id",
+          "sourcePath": "case_id",
+          "pdfKey": "HEADER_FIELDS[2].id",
+          "type": "string",
+          "x": 112,
+          "y": 45,
+          "width": 105
+        },
+        {
+          "id": "page3.exam-date",
+          "fhirLinkId": "page-1.exam-date",
+          "sourcePath": "exam_date",
+          "pdfKey": "HEADER_FIELDS[2].date",
+          "type": "date",
+          "x": 338,
+          "y": 45,
+          "width": 120
+        },
+        {
+          "id": "page3.mds-part-ia.1.1",
+          "fhirLinkId": "page-3.mds-updrs-part-i-a.1.1",
+          "sourcePath": "mds.part_ia.1.1",
+          "pdfKey": "MDS_PART_IA_Y.1.1",
+          "type": "integer",
+          "x": 223,
+          "y": 221.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ia.1.2",
+          "fhirLinkId": "page-3.mds-updrs-part-i-a.1.2",
+          "sourcePath": "mds.part_ia.1.2",
+          "pdfKey": "MDS_PART_IA_Y.1.2",
+          "type": "integer",
+          "x": 223,
+          "y": 233.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ia.1.3",
+          "fhirLinkId": "page-3.mds-updrs-part-i-a.1.3",
+          "sourcePath": "mds.part_ia.1.3",
+          "pdfKey": "MDS_PART_IA_Y.1.3",
+          "type": "integer",
+          "x": 223,
+          "y": 244.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ia.1.4",
+          "fhirLinkId": "page-3.mds-updrs-part-i-a.1.4",
+          "sourcePath": "mds.part_ia.1.4",
+          "pdfKey": "MDS_PART_IA_Y.1.4",
+          "type": "integer",
+          "x": 223,
+          "y": 256.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ia.1.5",
+          "fhirLinkId": "page-3.mds-updrs-part-i-a.1.5",
+          "sourcePath": "mds.part_ia.1.5",
+          "pdfKey": "MDS_PART_IA_Y.1.5",
+          "type": "integer",
+          "x": 223,
+          "y": 268.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ia.1.6",
+          "fhirLinkId": "page-3.mds-updrs-part-i-a.1.6",
+          "sourcePath": "mds.part_ia.1.6",
+          "pdfKey": "MDS_PART_IA_Y.1.6",
+          "type": "integer",
+          "x": 223,
+          "y": 280.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-i-b.1.7",
+          "fhirLinkId": "page-3.mds-updrs-part-i-b.1.7",
+          "sourcePath": "mds.part_i.1.7",
+          "pdfKey": "MDS_PART_I_Y.1.7",
+          "type": "integer",
+          "x": 223,
+          "y": 365.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-i-b.1.8",
+          "fhirLinkId": "page-3.mds-updrs-part-i-b.1.8",
+          "sourcePath": "mds.part_i.1.8",
+          "pdfKey": "MDS_PART_I_Y.1.8",
+          "type": "integer",
+          "x": 223,
+          "y": 377.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-i-b.1.9",
+          "fhirLinkId": "page-3.mds-updrs-part-i-b.1.9",
+          "sourcePath": "mds.part_i.1.9",
+          "pdfKey": "MDS_PART_I_Y.1.9",
+          "type": "integer",
+          "x": 223,
+          "y": 389.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-i-b.1.10",
+          "fhirLinkId": "page-3.mds-updrs-part-i-b.1.10",
+          "sourcePath": "mds.part_i.1.10",
+          "pdfKey": "MDS_PART_I_Y.1.10",
+          "type": "integer",
+          "x": 223,
+          "y": 401.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-i-b.1.11",
+          "fhirLinkId": "page-3.mds-updrs-part-i-b.1.11",
+          "sourcePath": "mds.part_i.1.11",
+          "pdfKey": "MDS_PART_I_Y.1.11",
+          "type": "integer",
+          "x": 223,
+          "y": 413.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-i-b.1.12",
+          "fhirLinkId": "page-3.mds-updrs-part-i-b.1.12",
+          "sourcePath": "mds.part_i.1.12",
+          "pdfKey": "MDS_PART_I_Y.1.12",
+          "type": "integer",
+          "x": 223,
+          "y": 425.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-i-b.1.13",
+          "fhirLinkId": "page-3.mds-updrs-part-i-b.1.13",
+          "sourcePath": "mds.part_i.1.13",
+          "pdfKey": "MDS_PART_I_Y.1.13",
+          "type": "integer",
+          "x": 223,
+          "y": 437.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.1",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.1",
+          "sourcePath": "mds.part_ii.2.1",
+          "pdfKey": "MDS_PART_II_Y.2.1",
+          "type": "integer",
+          "x": 223,
+          "y": 494.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.2",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.2",
+          "sourcePath": "mds.part_ii.2.2",
+          "pdfKey": "MDS_PART_II_Y.2.2",
+          "type": "integer",
+          "x": 223,
+          "y": 506.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.3",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.3",
+          "sourcePath": "mds.part_ii.2.3",
+          "pdfKey": "MDS_PART_II_Y.2.3",
+          "type": "integer",
+          "x": 223,
+          "y": 518.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.4",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.4",
+          "sourcePath": "mds.part_ii.2.4",
+          "pdfKey": "MDS_PART_II_Y.2.4",
+          "type": "integer",
+          "x": 223,
+          "y": 530.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.5",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.5",
+          "sourcePath": "mds.part_ii.2.5",
+          "pdfKey": "MDS_PART_II_Y.2.5",
+          "type": "integer",
+          "x": 223,
+          "y": 542.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.6",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.6",
+          "sourcePath": "mds.part_ii.2.6",
+          "pdfKey": "MDS_PART_II_Y.2.6",
+          "type": "integer",
+          "x": 223,
+          "y": 554.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.7",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.7",
+          "sourcePath": "mds.part_ii.2.7",
+          "pdfKey": "MDS_PART_II_Y.2.7",
+          "type": "integer",
+          "x": 223,
+          "y": 566.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.8",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.8",
+          "sourcePath": "mds.part_ii.2.8",
+          "pdfKey": "MDS_PART_II_Y.2.8",
+          "type": "integer",
+          "x": 223,
+          "y": 578.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.9",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.9",
+          "sourcePath": "mds.part_ii.2.9",
+          "pdfKey": "MDS_PART_II_Y.2.9",
+          "type": "integer",
+          "x": 223,
+          "y": 590.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.10",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.10",
+          "sourcePath": "mds.part_ii.2.10",
+          "pdfKey": "MDS_PART_II_Y.2.10",
+          "type": "integer",
+          "x": 223,
+          "y": 602.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.11",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.11",
+          "sourcePath": "mds.part_ii.2.11",
+          "pdfKey": "MDS_PART_II_Y.2.11",
+          "type": "integer",
+          "x": 223,
+          "y": 618.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.12",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.12",
+          "sourcePath": "mds.part_ii.2.12",
+          "pdfKey": "MDS_PART_II_Y.2.12",
+          "type": "integer",
+          "x": 223,
+          "y": 638.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-ii.2.13",
+          "fhirLinkId": "page-3.mds-updrs-part-ii.2.13",
+          "sourcePath": "mds.part_ii.2.13",
+          "pdfKey": "MDS_PART_II_Y.2.13",
+          "type": "integer",
+          "x": 223,
+          "y": 651.2,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.1-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.1.3.1-a",
+          "sourcePath": "mds.part_iii.3.1.a",
+          "pdfKey": "MDS_PART_III_Y.3.1 + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 223.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.1-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.1.3.1-b",
+          "sourcePath": "mds.part_iii.3.1.b",
+          "pdfKey": "MDS_PART_III_Y.3.1 + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 223.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.2-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.2.3.2-a",
+          "sourcePath": "mds.part_iii.3.2.a",
+          "pdfKey": "MDS_PART_III_Y.3.2 + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 235.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.2-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.2.3.2-b",
+          "sourcePath": "mds.part_iii.3.2.b",
+          "pdfKey": "MDS_PART_III_Y.3.2 + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 235.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.3a-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.3a.3.3a-a",
+          "sourcePath": "mds.part_iii.3.3a.a",
+          "pdfKey": "MDS_PART_III_Y.3.3a + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 247.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.3a-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.3a.3.3a-b",
+          "sourcePath": "mds.part_iii.3.3a.b",
+          "pdfKey": "MDS_PART_III_Y.3.3a + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 247.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.3b-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.3b.3.3b-a",
+          "sourcePath": "mds.part_iii.3.3b.a",
+          "pdfKey": "MDS_PART_III_Y.3.3b + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 259.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.3b-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.3b.3.3b-b",
+          "sourcePath": "mds.part_iii.3.3b.b",
+          "pdfKey": "MDS_PART_III_Y.3.3b + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 259.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.3c-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.3c.3.3c-a",
+          "sourcePath": "mds.part_iii.3.3c.a",
+          "pdfKey": "MDS_PART_III_Y.3.3c + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 271.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.3c-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.3c.3.3c-b",
+          "sourcePath": "mds.part_iii.3.3c.b",
+          "pdfKey": "MDS_PART_III_Y.3.3c + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 271.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.3d-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.3d.3.3d-a",
+          "sourcePath": "mds.part_iii.3.3d.a",
+          "pdfKey": "MDS_PART_III_Y.3.3d + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 283.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.3d-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.3d.3.3d-b",
+          "sourcePath": "mds.part_iii.3.3d.b",
+          "pdfKey": "MDS_PART_III_Y.3.3d + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 283.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.3e-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.3e.3.3e-a",
+          "sourcePath": "mds.part_iii.3.3e.a",
+          "pdfKey": "MDS_PART_III_Y.3.3e + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 295.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.3e-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.3e.3.3e-b",
+          "sourcePath": "mds.part_iii.3.3e.b",
+          "pdfKey": "MDS_PART_III_Y.3.3e + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 295.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.4a-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.4a.3.4a-a",
+          "sourcePath": "mds.part_iii.3.4a.a",
+          "pdfKey": "MDS_PART_III_Y.3.4a + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 317.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.4a-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.4a.3.4a-b",
+          "sourcePath": "mds.part_iii.3.4a.b",
+          "pdfKey": "MDS_PART_III_Y.3.4a + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 317.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.4b-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.4b.3.4b-a",
+          "sourcePath": "mds.part_iii.3.4b.a",
+          "pdfKey": "MDS_PART_III_Y.3.4b + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 329.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.4b-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.4b.3.4b-b",
+          "sourcePath": "mds.part_iii.3.4b.b",
+          "pdfKey": "MDS_PART_III_Y.3.4b + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 329.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.5a-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.5a.3.5a-a",
+          "sourcePath": "mds.part_iii.3.5a.a",
+          "pdfKey": "MDS_PART_III_Y.3.5a + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 341.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.5a-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.5a.3.5a-b",
+          "sourcePath": "mds.part_iii.3.5a.b",
+          "pdfKey": "MDS_PART_III_Y.3.5a + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 341.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.5b-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.5b.3.5b-a",
+          "sourcePath": "mds.part_iii.3.5b.a",
+          "pdfKey": "MDS_PART_III_Y.3.5b + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 353.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.5b-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.5b.3.5b-b",
+          "sourcePath": "mds.part_iii.3.5b.b",
+          "pdfKey": "MDS_PART_III_Y.3.5b + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 353.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.6a-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.6a.3.6a-a",
+          "sourcePath": "mds.part_iii.3.6a.a",
+          "pdfKey": "MDS_PART_III_Y.3.6a + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 376.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.6a-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.6a.3.6a-b",
+          "sourcePath": "mds.part_iii.3.6a.b",
+          "pdfKey": "MDS_PART_III_Y.3.6a + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 376.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.6b-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.6b.3.6b-a",
+          "sourcePath": "mds.part_iii.3.6b.a",
+          "pdfKey": "MDS_PART_III_Y.3.6b + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 388.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.6b-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.6b.3.6b-b",
+          "sourcePath": "mds.part_iii.3.6b.b",
+          "pdfKey": "MDS_PART_III_Y.3.6b + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 388.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.7a-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.7a.3.7a-a",
+          "sourcePath": "mds.part_iii.3.7a.a",
+          "pdfKey": "MDS_PART_III_Y.3.7a + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 411.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.7a-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.7a.3.7a-b",
+          "sourcePath": "mds.part_iii.3.7a.b",
+          "pdfKey": "MDS_PART_III_Y.3.7a + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 411.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.7b-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.7b.3.7b-a",
+          "sourcePath": "mds.part_iii.3.7b.a",
+          "pdfKey": "MDS_PART_III_Y.3.7b + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 423.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.7b-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.7b.3.7b-b",
+          "sourcePath": "mds.part_iii.3.7b.b",
+          "pdfKey": "MDS_PART_III_Y.3.7b + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 423.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.8a-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.8a.3.8a-a",
+          "sourcePath": "mds.part_iii.3.8a.a",
+          "pdfKey": "MDS_PART_III_Y.3.8a + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 446.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.8a-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.8a.3.8a-b",
+          "sourcePath": "mds.part_iii.3.8a.b",
+          "pdfKey": "MDS_PART_III_Y.3.8a + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 446.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.8b-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.8b.3.8b-a",
+          "sourcePath": "mds.part_iii.3.8b.a",
+          "pdfKey": "MDS_PART_III_Y.3.8b + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 458.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.8b-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.8b.3.8b-b",
+          "sourcePath": "mds.part_iii.3.8b.b",
+          "pdfKey": "MDS_PART_III_Y.3.8b + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 458.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.9-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.9.3.9-a",
+          "sourcePath": "mds.part_iii.3.9.a",
+          "pdfKey": "MDS_PART_III_Y.3.9 + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 470.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.9-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.9.3.9-b",
+          "sourcePath": "mds.part_iii.3.9.b",
+          "pdfKey": "MDS_PART_III_Y.3.9 + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 470.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.10-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.10.3.10-a",
+          "sourcePath": "mds.part_iii.3.10.a",
+          "pdfKey": "MDS_PART_III_Y.3.10 + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 482.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.10-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.10.3.10-b",
+          "sourcePath": "mds.part_iii.3.10.b",
+          "pdfKey": "MDS_PART_III_Y.3.10 + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 482.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.11-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.11.3.11-a",
+          "sourcePath": "mds.part_iii.3.11.a",
+          "pdfKey": "MDS_PART_III_Y.3.11 + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 494.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.11-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.11.3.11-b",
+          "sourcePath": "mds.part_iii.3.11.b",
+          "pdfKey": "MDS_PART_III_Y.3.11 + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 494.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.12-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.12.3.12-a",
+          "sourcePath": "mds.part_iii.3.12.a",
+          "pdfKey": "MDS_PART_III_Y.3.12 + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 506.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.12-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.12.3.12-b",
+          "sourcePath": "mds.part_iii.3.12.b",
+          "pdfKey": "MDS_PART_III_Y.3.12 + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 506.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.13-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.13.3.13-a",
+          "sourcePath": "mds.part_iii.3.13.a",
+          "pdfKey": "MDS_PART_III_Y.3.13 + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 518.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.13-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.13.3.13-b",
+          "sourcePath": "mds.part_iii.3.13.b",
+          "pdfKey": "MDS_PART_III_Y.3.13 + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 518.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.14-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.14.3.14-a",
+          "sourcePath": "mds.part_iii.3.14.a",
+          "pdfKey": "MDS_PART_III_Y.3.14 + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 530.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.14-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.14.3.14-b",
+          "sourcePath": "mds.part_iii.3.14.b",
+          "pdfKey": "MDS_PART_III_Y.3.14 + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 530.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.15a-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.15a.3.15a-a",
+          "sourcePath": "mds.part_iii.3.15a.a",
+          "pdfKey": "MDS_PART_III_Y.3.15a + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 542.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.15a-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.15a.3.15a-b",
+          "sourcePath": "mds.part_iii.3.15a.b",
+          "pdfKey": "MDS_PART_III_Y.3.15a + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 542.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.15b-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.15b.3.15b-a",
+          "sourcePath": "mds.part_iii.3.15b.a",
+          "pdfKey": "MDS_PART_III_Y.3.15b + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 554.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.15b-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.15b.3.15b-b",
+          "sourcePath": "mds.part_iii.3.15b.b",
+          "pdfKey": "MDS_PART_III_Y.3.15b + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 554.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.16a-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.16a.3.16a-a",
+          "sourcePath": "mds.part_iii.3.16a.a",
+          "pdfKey": "MDS_PART_III_Y.3.16a + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 566.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.16a-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.16a.3.16a-b",
+          "sourcePath": "mds.part_iii.3.16a.b",
+          "pdfKey": "MDS_PART_III_Y.3.16a + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 566.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.16b-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.16b.3.16b-a",
+          "sourcePath": "mds.part_iii.3.16b.a",
+          "pdfKey": "MDS_PART_III_Y.3.16b + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 578.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.16b-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.16b.3.16b-b",
+          "sourcePath": "mds.part_iii.3.16b.b",
+          "pdfKey": "MDS_PART_III_Y.3.16b + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 578.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.17a-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.17a.3.17a-a",
+          "sourcePath": "mds.part_iii.3.17a.a",
+          "pdfKey": "MDS_PART_III_Y.3.17a + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 590.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.17a-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.17a.3.17a-b",
+          "sourcePath": "mds.part_iii.3.17a.b",
+          "pdfKey": "MDS_PART_III_Y.3.17a + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 590.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.17b-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.17b.3.17b-a",
+          "sourcePath": "mds.part_iii.3.17b.a",
+          "pdfKey": "MDS_PART_III_Y.3.17b + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 602.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.17b-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.17b.3.17b-b",
+          "sourcePath": "mds.part_iii.3.17b.b",
+          "pdfKey": "MDS_PART_III_Y.3.17b + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 602.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.17c-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.17c.3.17c-a",
+          "sourcePath": "mds.part_iii.3.17c.a",
+          "pdfKey": "MDS_PART_III_Y.3.17c + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 614.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.17c-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.17c.3.17c-b",
+          "sourcePath": "mds.part_iii.3.17c.b",
+          "pdfKey": "MDS_PART_III_Y.3.17c + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 614.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.17d-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.17d.3.17d-a",
+          "sourcePath": "mds.part_iii.3.17d.a",
+          "pdfKey": "MDS_PART_III_Y.3.17d + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 626.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.17d-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.17d.3.17d-b",
+          "sourcePath": "mds.part_iii.3.17d.b",
+          "pdfKey": "MDS_PART_III_Y.3.17d + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 626.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.17e-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.17e.3.17e-a",
+          "sourcePath": "mds.part_iii.3.17e.a",
+          "pdfKey": "MDS_PART_III_Y.3.17e + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 638.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.17e-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.17e.3.17e-b",
+          "sourcePath": "mds.part_iii.3.17e.b",
+          "pdfKey": "MDS_PART_III_Y.3.17e + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 638.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.18-a",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.18.3.18-a",
+          "sourcePath": "mds.part_iii.3.18.a",
+          "pdfKey": "MDS_PART_III_Y.3.18 + MDS_PART_III_X.a",
+          "type": "integer",
+          "x": 429,
+          "y": 658.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-part-iii.3.18-b",
+          "fhirLinkId": "page-3.mds-updrs-part-iii.3.18.3.18-b",
+          "sourcePath": "mds.part_iii.3.18.b",
+          "pdfKey": "MDS_PART_III_Y.3.18 + MDS_PART_III_X.b",
+          "type": "integer",
+          "x": 462,
+          "y": 658.4,
+          "width": 18
+        },
+        {
+          "id": "page3.mds-total.part-ia",
+          "fhirLinkId": "page-3.mds-updrs-totals.part-ia-total",
+          "sourcePath": "mds.totals.part_ia",
+          "pdfKey": "MDS_TOTALS.part_ia",
+          "type": "integer",
+          "x": 219,
+          "y": 285,
+          "width": 24
+        },
+        {
+          "id": "page3.mds-total.part-i",
+          "fhirLinkId": "page-3.mds-updrs-totals.part-i-total",
+          "sourcePath": "mds.totals.part_i",
+          "pdfKey": "MDS_TOTALS.part_i",
+          "type": "integer",
+          "x": 219,
+          "y": 459,
+          "width": 24
+        },
+        {
+          "id": "page3.mds-total.part-ii",
+          "fhirLinkId": "page-3.mds-updrs-totals.part-ii-total",
+          "sourcePath": "mds.totals.part_ii",
+          "pdfKey": "MDS_TOTALS.part_ii",
+          "type": "integer",
+          "x": 219,
+          "y": 696,
+          "width": 24
+        },
+        {
+          "id": "page3.mds-total.part-iii-a",
+          "fhirLinkId": "page-3.mds-updrs-totals.part-iii-a-total",
+          "sourcePath": "mds.totals.part_iii_a",
+          "pdfKey": "MDS_TOTALS.part_iii_a",
+          "type": "integer",
+          "x": 426,
+          "y": 696,
+          "width": 24
+        },
+        {
+          "id": "page3.mds-total.part-iii-b",
+          "fhirLinkId": "page-3.mds-updrs-totals.part-iii-b-total",
+          "sourcePath": "mds.totals.part_iii_b",
+          "pdfKey": "MDS_TOTALS.part_iii_b",
+          "type": "integer",
+          "x": 458,
+          "y": 696,
+          "width": 24
+        },
+        {
+          "id": "page3.checkbox.info-patient",
+          "fhirLinkId": "page-3.checkboxes.info-patient",
+          "sourcePath": "mds.info_patient",
+          "pdfKey": "MDS_CHECKBOXES.info_patient",
+          "type": "boolean",
+          "x": 203,
+          "y": 151,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.questionnaire-patient",
+          "fhirLinkId": "page-3.checkboxes.questionnaire-patient",
+          "sourcePath": "mds.questionnaire_patient",
+          "pdfKey": "MDS_CHECKBOXES.questionnaire_patient",
+          "type": "boolean",
+          "x": 203,
+          "y": 319,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.medication-yes",
+          "fhirLinkId": "page-3.checkboxes.medication-yes",
+          "sourcePath": "mds.medication_yes",
+          "pdfKey": "MDS_CHECKBOXES.medication_yes",
+          "type": "boolean",
+          "x": 246,
+          "y": 706,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.clinical-off",
+          "fhirLinkId": "page-3.checkboxes.clinical-off",
+          "sourcePath": "mds.clinical_off",
+          "pdfKey": "MDS_CHECKBOXES.clinical_off",
+          "type": "boolean",
+          "x": 205,
+          "y": 726,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.clinical-on",
+          "fhirLinkId": "page-3.checkboxes.clinical-on",
+          "sourcePath": "mds.clinical_on",
+          "pdfKey": "MDS_CHECKBOXES.clinical_on",
+          "type": "boolean",
+          "x": 246,
+          "y": 726,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.levodopa-yes",
+          "fhirLinkId": "page-3.checkboxes.levodopa-yes",
+          "sourcePath": "mds.levodopa_yes",
+          "pdfKey": "MDS_CHECKBOXES.levodopa_yes",
+          "type": "boolean",
+          "x": 246,
+          "y": 748,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.dyskinesia-no-a",
+          "fhirLinkId": "page-3.checkboxes.dyskinesia-no-a",
+          "sourcePath": "mds.dyskinesia_no_a",
+          "pdfKey": "MDS_CHECKBOXES.dyskinesia_no_a",
+          "type": "boolean",
+          "x": 424,
+          "y": 725,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.dyskinesia-no-b",
+          "fhirLinkId": "page-3.checkboxes.dyskinesia-no-b",
+          "sourcePath": "mds.dyskinesia_no_b",
+          "pdfKey": "MDS_CHECKBOXES.dyskinesia_no_b",
+          "type": "boolean",
+          "x": 461,
+          "y": 725,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.dyskinesia-yes-a",
+          "fhirLinkId": "page-3.checkboxes.dyskinesia-yes-a",
+          "sourcePath": "mds.dyskinesia_yes_a",
+          "pdfKey": "MDS_CHECKBOXES.dyskinesia_yes_a",
+          "type": "boolean",
+          "x": 424,
+          "y": 737,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.dyskinesia-yes-b",
+          "fhirLinkId": "page-3.checkboxes.dyskinesia-yes-b",
+          "sourcePath": "mds.dyskinesia_yes_b",
+          "pdfKey": "MDS_CHECKBOXES.dyskinesia_yes_b",
+          "type": "boolean",
+          "x": 461,
+          "y": 737,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.influence-no-a",
+          "fhirLinkId": "page-3.checkboxes.influence-no-a",
+          "sourcePath": "mds.influence_no_a",
+          "pdfKey": "MDS_CHECKBOXES.influence_no_a",
+          "type": "boolean",
+          "x": 424,
+          "y": 747,
+          "width": 14
+        },
+        {
+          "id": "page3.checkbox.influence-no-b",
+          "fhirLinkId": "page-3.checkboxes.influence-no-b",
+          "sourcePath": "mds.influence_no_b",
+          "pdfKey": "MDS_CHECKBOXES.influence_no_b",
+          "type": "boolean",
+          "x": 461,
+          "y": 747,
+          "width": 14
+        }
+      ],
+      "previewFilled": "/rendered_forms/mds_reference_previews/template_page_3.png"
+    },
+    {
+      "pageIndex": 3,
+      "label": "Page 4 - MDS-UPDRS Part IV",
+      "preview": "/rendered_forms/mds_reference_previews/template_page_4.png",
+      "fields": [
+        {
+          "id": "page4.patient-id",
+          "fhirLinkId": "page-1.patient-id",
+          "sourcePath": "case_id",
+          "pdfKey": "HEADER_FIELDS[3].id",
+          "type": "string",
+          "x": 370,
+          "y": 45,
+          "width": 105
+        },
+        {
+          "id": "page4.exam-date",
+          "fhirLinkId": "page-1.exam-date",
+          "sourcePath": "exam_date",
+          "pdfKey": "HEADER_FIELDS[3].date",
+          "type": "date",
+          "x": 370,
+          "y": 68,
+          "width": 120
+        },
+        {
+          "id": "page4.mds-part-iv.4.1",
+          "fhirLinkId": "page-4.4.1",
+          "sourcePath": "mds_part_iv.items.4.1",
+          "pdfKey": "MDS_PART_IV_ITEMS.4.1",
+          "type": "integer",
+          "x": 261,
+          "y": 153,
+          "width": 15
+        },
+        {
+          "id": "page4.mds-part-iv.4.2",
+          "fhirLinkId": "page-4.4.2",
+          "sourcePath": "mds_part_iv.items.4.2",
+          "pdfKey": "MDS_PART_IV_ITEMS.4.2",
+          "type": "integer",
+          "x": 261,
+          "y": 169,
+          "width": 15
+        },
+        {
+          "id": "page4.mds-part-iv.4.3",
+          "fhirLinkId": "page-4.4.3",
+          "sourcePath": "mds_part_iv.items.4.3",
+          "pdfKey": "MDS_PART_IV_ITEMS.4.3",
+          "type": "integer",
+          "x": 261,
+          "y": 189,
+          "width": 15
+        },
+        {
+          "id": "page4.mds-part-iv.4.4",
+          "fhirLinkId": "page-4.4.4",
+          "sourcePath": "mds_part_iv.items.4.4",
+          "pdfKey": "MDS_PART_IV_ITEMS.4.4",
+          "type": "integer",
+          "x": 261,
+          "y": 206,
+          "width": 15
+        },
+        {
+          "id": "page4.mds-part-iv.4.5",
+          "fhirLinkId": "page-4.4.5",
+          "sourcePath": "mds_part_iv.items.4.5",
+          "pdfKey": "MDS_PART_IV_ITEMS.4.5",
+          "type": "integer",
+          "x": 261,
+          "y": 228,
+          "width": 15
+        },
+        {
+          "id": "page4.mds-part-iv.4.6",
+          "fhirLinkId": "page-4.4.6",
+          "sourcePath": "mds_part_iv.items.4.6",
+          "pdfKey": "MDS_PART_IV_ITEMS.4.6",
+          "type": "integer",
+          "x": 261,
+          "y": 251,
+          "width": 15
+        },
+        {
+          "id": "page4.mds-part-iv.total",
+          "fhirLinkId": "page-4.part-iv-total",
+          "sourcePath": "mds_part_iv.total",
+          "pdfKey": "MDS_PART_IV_TOTAL",
+          "type": "integer",
+          "x": 250,
+          "y": 270,
+          "width": 24
+        },
+        {
+          "id": "page4.support.waking-hours-41",
+          "fhirLinkId": "page-4.part-iv-supporting-calculations.waking-hours",
+          "sourcePath": "mds_part_iv.waking_hours",
+          "pdfKey": "MDS_PART_IV_SUPPORT.waking_hours_41",
+          "type": "integer",
+          "x": 363,
+          "y": 385,
+          "width": 26
+        },
+        {
+          "id": "page4.support.dyskinesia-hours",
+          "fhirLinkId": "page-4.part-iv-supporting-calculations.dyskinesia-hours",
+          "sourcePath": "mds_part_iv.dyskinesia_hours",
+          "pdfKey": "MDS_PART_IV_SUPPORT.dyskinesia_hours",
+          "type": "integer",
+          "x": 363,
+          "y": 403,
+          "width": 26
+        },
+        {
+          "id": "page4.support.dyskinesia-percent",
+          "fhirLinkId": "page-4.part-iv-supporting-calculations.dyskinesia-percent",
+          "sourcePath": "mds_part_iv.dyskinesia_percent",
+          "pdfKey": "MDS_PART_IV_SUPPORT.dyskinesia_percent",
+          "type": "integer",
+          "x": 363,
+          "y": 421,
+          "width": 26
+        },
+        {
+          "id": "page4.support.waking-hours-43",
+          "fhirLinkId": "page-4.part-iv-supporting-calculations.waking-hours",
+          "sourcePath": "mds_part_iv.waking_hours",
+          "pdfKey": "MDS_PART_IV_SUPPORT.waking_hours_43",
+          "type": "integer",
+          "x": 363,
+          "y": 491,
+          "width": 26
+        },
+        {
+          "id": "page4.support.off-hours",
+          "fhirLinkId": "page-4.part-iv-supporting-calculations.off-hours",
+          "sourcePath": "mds_part_iv.off_hours",
+          "pdfKey": "MDS_PART_IV_SUPPORT.off_hours",
+          "type": "integer",
+          "x": 363,
+          "y": 509,
+          "width": 26
+        },
+        {
+          "id": "page4.support.off-percent",
+          "fhirLinkId": "page-4.part-iv-supporting-calculations.off-percent",
+          "sourcePath": "mds_part_iv.off_percent",
+          "pdfKey": "MDS_PART_IV_SUPPORT.off_percent",
+          "type": "integer",
+          "x": 363,
+          "y": 527,
+          "width": 26
+        },
+        {
+          "id": "page4.support.off-hours-46",
+          "fhirLinkId": "page-4.part-iv-supporting-calculations.off-hours",
+          "sourcePath": "mds_part_iv.off_hours",
+          "pdfKey": "MDS_PART_IV_SUPPORT.off_hours_46",
+          "type": "integer",
+          "x": 363,
+          "y": 598,
+          "width": 26
+        },
+        {
+          "id": "page4.support.dystonia-hours",
+          "fhirLinkId": "page-4.part-iv-supporting-calculations.dystonia-hours",
+          "sourcePath": "mds_part_iv.dystonia_hours",
+          "pdfKey": "MDS_PART_IV_SUPPORT.dystonia_hours",
+          "type": "integer",
+          "x": 363,
+          "y": 616,
+          "width": 26
+        },
+        {
+          "id": "page4.support.dystonia-percent",
+          "fhirLinkId": "page-4.part-iv-supporting-calculations.dystonia-percent-of-off",
+          "sourcePath": "mds_part_iv.dystonia_percent_of_off",
+          "pdfKey": "MDS_PART_IV_SUPPORT.dystonia_percent",
+          "type": "integer",
+          "x": 363,
+          "y": 634,
+          "width": 26
+        }
+      ],
+      "previewFilled": "/rendered_forms/mds_reference_previews/template_page_4.png"
+    },
+    {
+      "pageIndex": 4,
+      "label": "Page 5 - Freezing of Gait score",
+      "preview": "/rendered_forms/mds_reference_previews/template_page_5.png",
+      "fields": [
+        {
+          "id": "page5.patient-id",
+          "fhirLinkId": "page-1.patient-id",
+          "sourcePath": "case_id",
+          "pdfKey": "HEADER_FIELDS[4].id",
+          "type": "string",
+          "x": 325,
+          "y": 53,
+          "width": 105
+        },
+        {
+          "id": "page5.exam-date",
+          "fhirLinkId": "page-1.exam-date",
+          "sourcePath": "exam_date",
+          "pdfKey": "HEADER_FIELDS[4].date",
+          "type": "date",
+          "x": 325,
+          "y": 78,
+          "width": 120
+        },
+        {
+          "id": "page5.fog-1a",
+          "fhirLinkId": "page-5.fog-1.fog-1a",
+          "sourcePath": "fog.items.1.a.score",
+          "pdfKey": "FOG_ROW_Y.1 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 209,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-1b",
+          "fhirLinkId": "page-5.fog-1.fog-1b",
+          "sourcePath": "fog.items.1.b.score",
+          "pdfKey": "FOG_ROW_Y.1 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 209,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-1c",
+          "fhirLinkId": "page-5.fog-1.fog-1c",
+          "sourcePath": "fog.items.1.c.score",
+          "pdfKey": "FOG_ROW_Y.1 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 209,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-1d",
+          "fhirLinkId": "page-5.fog-1.fog-1d",
+          "sourcePath": "fog.items.1.d.score",
+          "pdfKey": "FOG_ROW_Y.1 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 209,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-2a",
+          "fhirLinkId": "page-5.fog-2.fog-2a",
+          "sourcePath": "fog.items.2.a.score",
+          "pdfKey": "FOG_ROW_Y.2 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 227,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-2b",
+          "fhirLinkId": "page-5.fog-2.fog-2b",
+          "sourcePath": "fog.items.2.b.score",
+          "pdfKey": "FOG_ROW_Y.2 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 227,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-2c",
+          "fhirLinkId": "page-5.fog-2.fog-2c",
+          "sourcePath": "fog.items.2.c.score",
+          "pdfKey": "FOG_ROW_Y.2 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 227,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-2d",
+          "fhirLinkId": "page-5.fog-2.fog-2d",
+          "sourcePath": "fog.items.2.d.score",
+          "pdfKey": "FOG_ROW_Y.2 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 227,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-3a",
+          "fhirLinkId": "page-5.fog-3.fog-3a",
+          "sourcePath": "fog.items.3.a.score",
+          "pdfKey": "FOG_ROW_Y.3 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 246,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-3b",
+          "fhirLinkId": "page-5.fog-3.fog-3b",
+          "sourcePath": "fog.items.3.b.score",
+          "pdfKey": "FOG_ROW_Y.3 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 246,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-3c",
+          "fhirLinkId": "page-5.fog-3.fog-3c",
+          "sourcePath": "fog.items.3.c.score",
+          "pdfKey": "FOG_ROW_Y.3 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 246,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-3d",
+          "fhirLinkId": "page-5.fog-3.fog-3d",
+          "sourcePath": "fog.items.3.d.score",
+          "pdfKey": "FOG_ROW_Y.3 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 246,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-4a",
+          "fhirLinkId": "page-5.fog-4.fog-4a",
+          "sourcePath": "fog.items.4.a.score",
+          "pdfKey": "FOG_ROW_Y.4 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 265,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-4b",
+          "fhirLinkId": "page-5.fog-4.fog-4b",
+          "sourcePath": "fog.items.4.b.score",
+          "pdfKey": "FOG_ROW_Y.4 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 265,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-4c",
+          "fhirLinkId": "page-5.fog-4.fog-4c",
+          "sourcePath": "fog.items.4.c.score",
+          "pdfKey": "FOG_ROW_Y.4 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 265,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-4d",
+          "fhirLinkId": "page-5.fog-4.fog-4d",
+          "sourcePath": "fog.items.4.d.score",
+          "pdfKey": "FOG_ROW_Y.4 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 265,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-5a",
+          "fhirLinkId": "page-5.fog-5.fog-5a",
+          "sourcePath": "fog.items.5.a.score",
+          "pdfKey": "FOG_ROW_Y.5 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 305,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-5b",
+          "fhirLinkId": "page-5.fog-5.fog-5b",
+          "sourcePath": "fog.items.5.b.score",
+          "pdfKey": "FOG_ROW_Y.5 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 305,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-5c",
+          "fhirLinkId": "page-5.fog-5.fog-5c",
+          "sourcePath": "fog.items.5.c.score",
+          "pdfKey": "FOG_ROW_Y.5 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 305,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-5d",
+          "fhirLinkId": "page-5.fog-5.fog-5d",
+          "sourcePath": "fog.items.5.d.score",
+          "pdfKey": "FOG_ROW_Y.5 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 305,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-6a",
+          "fhirLinkId": "page-5.fog-6.fog-6a",
+          "sourcePath": "fog.items.6.a.score",
+          "pdfKey": "FOG_ROW_Y.6 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 323,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-6b",
+          "fhirLinkId": "page-5.fog-6.fog-6b",
+          "sourcePath": "fog.items.6.b.score",
+          "pdfKey": "FOG_ROW_Y.6 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 323,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-6c",
+          "fhirLinkId": "page-5.fog-6.fog-6c",
+          "sourcePath": "fog.items.6.c.score",
+          "pdfKey": "FOG_ROW_Y.6 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 323,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-6d",
+          "fhirLinkId": "page-5.fog-6.fog-6d",
+          "sourcePath": "fog.items.6.d.score",
+          "pdfKey": "FOG_ROW_Y.6 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 323,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-7a",
+          "fhirLinkId": "page-5.fog-7.fog-7a",
+          "sourcePath": "fog.items.7.a.score",
+          "pdfKey": "FOG_ROW_Y.7 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 342,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-7b",
+          "fhirLinkId": "page-5.fog-7.fog-7b",
+          "sourcePath": "fog.items.7.b.score",
+          "pdfKey": "FOG_ROW_Y.7 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 342,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-7c",
+          "fhirLinkId": "page-5.fog-7.fog-7c",
+          "sourcePath": "fog.items.7.c.score",
+          "pdfKey": "FOG_ROW_Y.7 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 342,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-7d",
+          "fhirLinkId": "page-5.fog-7.fog-7d",
+          "sourcePath": "fog.items.7.d.score",
+          "pdfKey": "FOG_ROW_Y.7 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 342,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-8a",
+          "fhirLinkId": "page-5.fog-8.fog-8a",
+          "sourcePath": "fog.items.8.a.score",
+          "pdfKey": "FOG_ROW_Y.8 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 361,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-8b",
+          "fhirLinkId": "page-5.fog-8.fog-8b",
+          "sourcePath": "fog.items.8.b.score",
+          "pdfKey": "FOG_ROW_Y.8 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 361,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-8c",
+          "fhirLinkId": "page-5.fog-8.fog-8c",
+          "sourcePath": "fog.items.8.c.score",
+          "pdfKey": "FOG_ROW_Y.8 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 361,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-8d",
+          "fhirLinkId": "page-5.fog-8.fog-8d",
+          "sourcePath": "fog.items.8.d.score",
+          "pdfKey": "FOG_ROW_Y.8 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 361,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-9a",
+          "fhirLinkId": "page-5.fog-9.fog-9a",
+          "sourcePath": "fog.items.9.a.score",
+          "pdfKey": "FOG_ROW_Y.9 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 400,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-9b",
+          "fhirLinkId": "page-5.fog-9.fog-9b",
+          "sourcePath": "fog.items.9.b.score",
+          "pdfKey": "FOG_ROW_Y.9 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 400,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-9c",
+          "fhirLinkId": "page-5.fog-9.fog-9c",
+          "sourcePath": "fog.items.9.c.score",
+          "pdfKey": "FOG_ROW_Y.9 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 400,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-9d",
+          "fhirLinkId": "page-5.fog-9.fog-9d",
+          "sourcePath": "fog.items.9.d.score",
+          "pdfKey": "FOG_ROW_Y.9 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 400,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-10a",
+          "fhirLinkId": "page-5.fog-10.fog-10a",
+          "sourcePath": "fog.items.10.a.score",
+          "pdfKey": "FOG_ROW_Y.10 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 419,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-10b",
+          "fhirLinkId": "page-5.fog-10.fog-10b",
+          "sourcePath": "fog.items.10.b.score",
+          "pdfKey": "FOG_ROW_Y.10 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 419,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-10c",
+          "fhirLinkId": "page-5.fog-10.fog-10c",
+          "sourcePath": "fog.items.10.c.score",
+          "pdfKey": "FOG_ROW_Y.10 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 419,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-10d",
+          "fhirLinkId": "page-5.fog-10.fog-10d",
+          "sourcePath": "fog.items.10.d.score",
+          "pdfKey": "FOG_ROW_Y.10 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 419,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-11a",
+          "fhirLinkId": "page-5.fog-11.fog-11a",
+          "sourcePath": "fog.items.11.a.score",
+          "pdfKey": "FOG_ROW_Y.11 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 439,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-11b",
+          "fhirLinkId": "page-5.fog-11.fog-11b",
+          "sourcePath": "fog.items.11.b.score",
+          "pdfKey": "FOG_ROW_Y.11 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 439,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-11c",
+          "fhirLinkId": "page-5.fog-11.fog-11c",
+          "sourcePath": "fog.items.11.c.score",
+          "pdfKey": "FOG_ROW_Y.11 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 439,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-11d",
+          "fhirLinkId": "page-5.fog-11.fog-11d",
+          "sourcePath": "fog.items.11.d.score",
+          "pdfKey": "FOG_ROW_Y.11 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 439,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-12a",
+          "fhirLinkId": "page-5.fog-12.fog-12a",
+          "sourcePath": "fog.items.12.a.score",
+          "pdfKey": "FOG_ROW_Y.12 + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 458,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-12b",
+          "fhirLinkId": "page-5.fog-12.fog-12b",
+          "sourcePath": "fog.items.12.b.score",
+          "pdfKey": "FOG_ROW_Y.12 + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 458,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-12c",
+          "fhirLinkId": "page-5.fog-12.fog-12c",
+          "sourcePath": "fog.items.12.c.score",
+          "pdfKey": "FOG_ROW_Y.12 + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 458,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-12d",
+          "fhirLinkId": "page-5.fog-12.fog-12d",
+          "sourcePath": "fog.items.12.d.score",
+          "pdfKey": "FOG_ROW_Y.12 + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 458,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-total-a",
+          "fhirLinkId": "page-5.fog-total-a",
+          "sourcePath": "fog.totals.a",
+          "pdfKey": "FOG_TOTAL_Y + FOG_COL_X.a",
+          "type": "integer",
+          "x": 399,
+          "y": 478,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-total-b",
+          "fhirLinkId": "page-5.fog-total-b",
+          "sourcePath": "fog.totals.b",
+          "pdfKey": "FOG_TOTAL_Y + FOG_COL_X.b",
+          "type": "integer",
+          "x": 435,
+          "y": 478,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-total-c",
+          "fhirLinkId": "page-5.fog-total-c",
+          "sourcePath": "fog.totals.c",
+          "pdfKey": "FOG_TOTAL_Y + FOG_COL_X.c",
+          "type": "integer",
+          "x": 468,
+          "y": 478,
+          "width": 33
+        },
+        {
+          "id": "page5.fog-total-d",
+          "fhirLinkId": "page-5.fog-total-d",
+          "sourcePath": "fog.totals.d",
+          "pdfKey": "FOG_TOTAL_Y + FOG_COL_X.d",
+          "type": "integer",
+          "x": 501,
+          "y": 478,
+          "width": 33
+        }
+      ],
+      "previewFilled": "/rendered_forms/mds_reference_previews/template_page_5.png"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "purpose": "Candidate language/vision models for synthetic clinical form realism and extraction evaluation.",
+  "current_baseline": {
+    "model": "gemma3:4b",
+    "cases": 10,
+    "fields": 50,
+    "correct": 46,
+    "f1": 0.92,
+    "notes": "Best current local Ollama baseline. Main error is page-1.op-date."
+  },
+  "extraction_candidates": [
+    {
+      "model": "qwen3-vl:8b",
+      "runtime": "ollama",
+      "priority": 1,
+      "reason": "Strong OCR/document understanding and local Ollama availability."
+    },
+    {
+      "model": "minicpm-v:8b",
+      "runtime": "ollama",
+      "priority": 2,
+      "reason": "Small OCR-focused VLM with strong local practicality."
+    },
+    {
+      "model": "PaddleOCR-VL",
+      "runtime": "python/paddle or service",
+      "priority": 3,
+      "reason": "Document-specialized OCR/VLM parser for structured documents and tables."
+    },
+    {
+      "model": "Mistral OCR 4",
+      "runtime": "API or self-hosted enterprise",
+      "priority": 4,
+      "reason": "Document OCR with bounding boxes, confidence scores, and handwriting/form improvements."
+    },
+    {
+      "model": "TrOCR",
+      "runtime": "transformers",
+      "priority": 5,
+      "reason": "Field-level handwritten text recognition baseline."
+    }
+  ],
+  "handwriting_generation_candidates": [
+    {
+      "model": "DiffusionPen",
+      "priority": 1,
+      "reason": "Few-shot style-conditioned handwritten text generation with diffusion."
+    },
+    {
+      "model": "One-DM",
+      "priority": 2,
+      "reason": "One-shot diffusion handwriting generation from a single reference sample."
+    },
+    {
+      "model": "Handwriting Transformers",
+      "priority": 3,
+      "reason": "Few-shot handwritten style imitation for arbitrary text."
+    },
+    {
+      "model": "WordStylist",
+      "priority": 4,
+      "reason": "Word-level latent diffusion handwriting generation suitable for short form fields."
+    }
+  ]
+}

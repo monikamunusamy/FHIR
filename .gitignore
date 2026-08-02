@@ -1,5 +1,6 @@
 # Rust build artifacts
 target/
+target 2/
 
 # macOS
 .DS_Store
@@ -16,7 +17,38 @@ test_*.pdf
 output.txt
 output_questionnaire_response.json
 
-# Keep dataset and cases
-!dataset/
-!cases/
-!rendered_forms/
+# Generated / local-only outputs
+cases/
+dataset/
+dataset_mds/
+dataset_profiles/
+rendered_forms/
+outputs/
+meeting_outputs/
+docs/*.pdf
+docs/*.docx
+docs/images/
+templates/page_previews_filled/
+templates/*before*_cleanup.pdf
+
+# Local handwriting experiments / downloaded fonts
+assets/handwriting/
+
+# Generated rich documents can be rebuilt from Markdown / code
+*.pptx
+*.docx
+
+# Keep source/config/template assets tracked explicitly
+!assets/
+!assets/o_marks/
+!assets/o_marks/*.png
+!assets/x_marks/
+!assets/x_marks/*.png
+!docs/
+!docs/*.md
+!mapping/
+!prompts/
+!questionnaires/
+!src/
+!templates/
+!tools/

@@ -1,0 +1,131 @@
+{
+  "resourceType": "SelectedClinicalForms",
+  "title": "Selected clinical forms for FHIR thesis pipeline",
+  "description": "Scope definition for the five selected form areas. Each selected form should be represented in FHIR Questionnaire and generated as matching QuestionnaireResponse ground truth for every synthetic PDF.",
+  "forms": [
+    {
+      "id": "page1-patient-stimulation-info",
+      "name": "Page 1 patient and examination information",
+      "questionnaire": "parkinson-clinical-packet",
+      "groupLinkId": "page-1",
+      "purpose": "Patient/case header, examination dates, OP date, birth date, medication timing, and contents checklist.",
+      "currentGeneratedFields": [
+        "patient-id",
+        "exam-date",
+        "op-date",
+        "birth-date",
+        "medication",
+        "contents-checklist"
+      ],
+      "nextFHIRResponseFields": [
+        "patient-id",
+        "exam-date",
+        "op-date",
+        "birth-date",
+        "motilium-time",
+        "madopar-dose",
+        "madopar-time",
+        "motor-scores-done",
+        "moca-done",
+        "mattis-done",
+        "patient-questionnaires-done",
+        "medication-plan-done"
+      ]
+    },
+    {
+      "id": "mds-updrs",
+      "name": "MDS-UPDRS",
+      "questionnaire": "mds-updrs-part1 and parkinson-clinical-packet",
+      "groupLinkId": "page-3/page-4",
+      "purpose": "Motor and non-motor Parkinson assessment scores.",
+      "currentGeneratedFields": [
+        "mds-updrs-part-i-a",
+        "mds-updrs-part-i-b",
+        "mds-updrs-part-ii",
+        "mds-updrs-part-iii",
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5",
+        "4.6"
+      ],
+      "nextFHIRResponseFields": [
+        "mds-updrs.item-score",
+        "mds-updrs.part-total",
+        "mds-updrs.total-score"
+      ]
+    },
+    {
+      "id": "fog-score",
+      "name": "Freezing of Gait Score",
+      "questionnaire": "fog-score",
+      "groupLinkId": "page-5",
+      "purpose": "FOG item responses under stimulation/medication conditions and total score.",
+      "currentGeneratedFields": [
+        "fog-1",
+        "fog-2",
+        "fog-3",
+        "fog-4",
+        "fog-total"
+      ],
+      "nextFHIRResponseFields": [
+        "fog.1a",
+        "fog.1b",
+        "fog.1c",
+        "fog.1d",
+        "fog.2a",
+        "fog.2b",
+        "fog.2c",
+        "fog.2d",
+        "fog.total"
+      ]
+    },
+    {
+      "id": "moca-mattis-summary",
+      "name": "MOCA and Mattis summary",
+      "questionnaire": "parkinson-clinical-packet",
+      "groupLinkId": "page-2",
+      "purpose": "Cognitive screening summary values visible on page 2.",
+      "currentGeneratedFields": [
+        "moca",
+        "mattis"
+      ],
+      "nextFHIRResponseFields": [
+        "moca",
+        "mattis"
+      ]
+    },
+    {
+      "id": "medication-stimulation-table",
+      "name": "Medication and stimulation condition table",
+      "questionnaire": "parkinson-clinical-packet",
+      "groupLinkId": "page-2",
+      "purpose": "DBS system, program, left/right stimulation parameters, and medication/stimulation condition labels used by downstream score tables.",
+      "currentGeneratedFields": [
+        "dbs-system",
+        "dbs-left",
+        "dbs-right",
+        "stimulation-condition",
+        "medication-condition"
+      ],
+      "nextFHIRResponseFields": [
+        "dbs-system",
+        "program-number",
+        "left-target",
+        "left-polarity",
+        "left-contact",
+        "left-pulse-width-us",
+        "left-frequency-hz",
+        "left-amplitude-ma",
+        "right-target",
+        "right-polarity",
+        "right-contact",
+        "right-pulse-width-us",
+        "right-frequency-hz",
+        "right-amplitude-ma"
+      ]
+    }
+  ],
+  "nextImplementationStep": "Generate one FHIR QuestionnaireResponse JSON per synthetic PDF containing these selected forms as ground truth."
+}

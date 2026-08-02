@@ -1,0 +1,90 @@
+{
+  "resourceType":"Questionnaire",
+  "id":"mds-updrs-part1",
+
+  "title":"MDS-UPDRS Part I",
+
+  "status":"active",
+
+  "item":[
+
+    {
+      "linkId":"1",
+      "text":"Cognitive impairment",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"2",
+      "text":"Hallucinations and psychosis",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"3",
+      "text":"Depressed mood",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"4",
+      "text":"Anxious mood",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"5",
+      "text":"Apathy",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"6",
+      "text":"Features of dopamine dysregulation syndrome",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"7",
+      "text":"Sleep problems",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"8",
+      "text":"Daytime sleepiness",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"9",
+      "text":"Pain and other sensations",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"10",
+      "text":"Urinary problems",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"11",
+      "text":"Constipation problems",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"12",
+      "text":"Light headedness",
+      "type":"integer"
+    },
+
+    {
+      "linkId":"13",
+      "text":"Fatigue",
+      "type":"integer"
+    }
+
+  ]
+}
