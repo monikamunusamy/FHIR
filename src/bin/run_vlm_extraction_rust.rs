@@ -1,5 +1,5 @@
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fs;
@@ -73,7 +73,10 @@ fn main() {
     }
 
     let model_slug = safe_filename(&config.model);
-    let out_dir = run_dir.join("vlm_extraction").join("model_runs").join(&model_slug);
+    let out_dir = run_dir
+        .join("vlm_extraction")
+        .join("model_runs")
+        .join(&model_slug);
     let images_dir = out_dir.join("page_images");
     let crops_dir = out_dir.join("field_crops");
     let predictions_dir = out_dir.join("predictions");
@@ -330,9 +333,19 @@ fn crop_for_field(
     let crop_path = case_crop_dir.join(format!("{}_crop.png", safe_filename(&field.field)));
 
     let image = printpdf::image_crate::io::Reader::open(page_image_path)
-        .map_err(|err| format!("failed to open page image {}: {err}", page_image_path.display()))?
+        .map_err(|err| {
+            format!(
+                "failed to open page image {}: {err}",
+                page_image_path.display()
+            )
+        })?
         .decode()
-        .map_err(|err| format!("failed to decode page image {}: {err}", page_image_path.display()))?;
+        .map_err(|err| {
+            format!(
+                "failed to decode page image {}: {err}",
+                page_image_path.display()
+            )
+        })?;
     let image_width = image.width() as f64;
     let image_height = image.height() as f64;
     let scale_x = image_width / PDF_PAGE_WIDTH_PT;
@@ -340,7 +353,9 @@ fn crop_for_field(
 
     let profile = crop_profile(field);
 
-    let x0 = ((mapping.x - profile.pad_left_pt) * scale_x).max(0.0).floor() as u32;
+    let x0 = ((mapping.x - profile.pad_left_pt) * scale_x)
+        .max(0.0)
+        .floor() as u32;
     let y0 = ((mapping.y - profile.pad_y_pt) * scale_y).max(0.0).floor() as u32;
     let x1 = ((mapping.x + mapping.width + profile.pad_right_pt) * scale_x)
         .min(image_width)
@@ -417,17 +432,30 @@ fn crop_profile(field: &FieldPrompt) -> CropProfile {
 fn clear_generated_dir(path: &Path, label: &str) {
     if path.exists() {
         fs::remove_dir_all(path).unwrap_or_else(|err| {
-            panic!("failed to clear stale {label} directory {}: {err}", path.display())
+            panic!(
+                "failed to clear stale {label} directory {}: {err}",
+                path.display()
+            )
         });
     }
-    fs::create_dir_all(path)
-        .unwrap_or_else(|err| panic!("failed to create {label} directory {}: {err}", path.display()));
+    fs::create_dir_all(path).unwrap_or_else(|err| {
+        panic!(
+            "failed to create {label} directory {}: {err}",
+            path.display()
+        )
+    });
 }
 
 fn safe_filename(value: &str) -> String {
     value
         .chars()
-        .map(|ch| if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' { ch } else { '_' })
+        .map(|ch| {
+            if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' {
+                ch
+            } else {
+                '_'
+            }
+        })
         .collect()
 }
 
@@ -497,9 +525,15 @@ fn normalize_answer(answer: &str, value_type: &str) -> Value {
             .unwrap_or_else(|| Value::String(cleaned)),
         "boolean" => {
             let lower = cleaned.to_lowercase();
-            if ["true", "yes", "ja", "checked", "tick"].iter().any(|needle| lower.contains(needle)) {
+            if ["true", "yes", "ja", "checked", "tick"]
+                .iter()
+                .any(|needle| lower.contains(needle))
+            {
                 Value::Bool(true)
-            } else if ["false", "no", "nein", "unchecked"].iter().any(|needle| lower.contains(needle)) {
+            } else if ["false", "no", "nein", "unchecked"]
+                .iter()
+                .any(|needle| lower.contains(needle))
+            {
                 Value::Bool(false)
             } else {
                 Value::String(cleaned)
@@ -543,8 +577,16 @@ fn base64_encode(bytes: &[u8]) -> String {
     let mut index = 0;
     while index < bytes.len() {
         let b0 = bytes[index];
-        let b1 = if index + 1 < bytes.len() { bytes[index + 1] } else { 0 };
-        let b2 = if index + 2 < bytes.len() { bytes[index + 2] } else { 0 };
+        let b1 = if index + 1 < bytes.len() {
+            bytes[index + 1]
+        } else {
+            0
+        };
+        let b2 = if index + 2 < bytes.len() {
+            bytes[index + 2]
+        } else {
+            0
+        };
         out.push(TABLE[(b0 >> 2) as usize] as char);
         out.push(TABLE[(((b0 & 0b0000_0011) << 4) | (b1 >> 4)) as usize] as char);
         if index + 1 < bytes.len() {

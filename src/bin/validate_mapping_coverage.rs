@@ -1,4 +1,4 @@
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::env;
 use std::fs;
@@ -23,8 +23,7 @@ fn main() {
 
     let mapping_unknown_schema: BTreeSet<_> =
         mapping_paths.difference(&schema_paths).cloned().collect();
-    let schema_not_mapped: BTreeSet<_> =
-        schema_paths.difference(&mapping_paths).cloned().collect();
+    let schema_not_mapped: BTreeSet<_> = schema_paths.difference(&mapping_paths).cloned().collect();
     let response_not_mapped: BTreeSet<_> =
         response_paths.difference(&mapping_paths).cloned().collect();
     let duplicate_ids = duplicate_mapping_ids(&mapping);
@@ -63,7 +62,10 @@ fn main() {
 
     println!(
         "Mapping coverage validation: {}",
-        report.get("result").and_then(Value::as_str).unwrap_or("UNKNOWN")
+        report
+            .get("result")
+            .and_then(Value::as_str)
+            .unwrap_or("UNKNOWN")
     );
     println!("Report: {}", out_json.display());
     println!("Summary: {}", out_md.display());
@@ -160,7 +162,12 @@ fn collect_response_paths(items: &[Value], prefix: &str, paths: &mut BTreeSet<St
 fn mapping_fhir_paths(mapping: &Value) -> BTreeSet<String> {
     mapping_fields(mapping)
         .into_iter()
-        .filter_map(|field| field.get("fhirLinkId").and_then(Value::as_str).map(str::to_string))
+        .filter_map(|field| {
+            field
+                .get("fhirLinkId")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
         .collect()
 }
 
@@ -187,7 +194,10 @@ fn duplicate_mapping_ids(mapping: &Value) -> Vec<String> {
 fn coordinate_errors(mapping: &Value) -> Vec<String> {
     let mut errors = Vec::new();
     for field in mapping_fields(mapping) {
-        let id = field.get("id").and_then(Value::as_str).unwrap_or("<missing-id>");
+        let id = field
+            .get("id")
+            .and_then(Value::as_str)
+            .unwrap_or("<missing-id>");
         let x = field.get("x").and_then(Value::as_f64).unwrap_or(-1.0);
         let y = field.get("y").and_then(Value::as_f64).unwrap_or(-1.0);
         let width = field.get("width").and_then(Value::as_f64).unwrap_or(-1.0);
@@ -215,19 +225,31 @@ fn mapping_markdown(report: &Value) -> String {
     text.push_str("# Mapping Coverage Validation\n\n");
     text.push_str(&format!(
         "- Result: {}\n",
-        report.get("result").and_then(Value::as_str).unwrap_or("UNKNOWN")
+        report
+            .get("result")
+            .and_then(Value::as_str)
+            .unwrap_or("UNKNOWN")
     ));
     text.push_str(&format!(
         "- Schema answer paths: {}\n",
-        report.get("schema_answer_paths").and_then(Value::as_u64).unwrap_or(0)
+        report
+            .get("schema_answer_paths")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
     ));
     text.push_str(&format!(
         "- Response answer paths checked: {}\n",
-        report.get("response_answer_paths").and_then(Value::as_u64).unwrap_or(0)
+        report
+            .get("response_answer_paths")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
     ));
     text.push_str(&format!(
         "- Mapped FHIR paths: {}\n",
-        report.get("mapped_fhir_paths").and_then(Value::as_u64).unwrap_or(0)
+        report
+            .get("mapped_fhir_paths")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
     ));
     text.push_str(&format!(
         "- Unknown mapped paths: {}\n",

@@ -1,4 +1,4 @@
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fs;
@@ -17,9 +17,13 @@ fn main() {
     let predicted_only = args.iter().any(|arg| arg == "--predicted-only");
 
     let truth_dir = repo.join(&run_dir).join("fhir_responses");
-    let prediction_root = predictions_dir
-        .as_ref()
-        .map(|path| if path.is_absolute() { path.clone() } else { repo.join(path) });
+    let prediction_root = predictions_dir.as_ref().map(|path| {
+        if path.is_absolute() {
+            path.clone()
+        } else {
+            repo.join(path)
+        }
+    });
 
     let mut case_reports = Vec::new();
     let mut total_truth = 0_usize;
@@ -46,7 +50,11 @@ fn main() {
         let truth_flat = if predicted_only && prediction_root.is_some() {
             predicted_fields
                 .iter()
-                .filter_map(|field| truth_flat.get(field).map(|value| (field.clone(), value.clone())))
+                .filter_map(|field| {
+                    truth_flat
+                        .get(field)
+                        .map(|value| (field.clone(), value.clone()))
+                })
                 .collect()
         } else {
             truth_flat
@@ -102,7 +110,11 @@ fn main() {
 
     let exact_matches = case_reports
         .iter()
-        .filter(|case| case.get("exact_match").and_then(Value::as_bool).unwrap_or(false))
+        .filter(|case| {
+            case.get("exact_match")
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
+        })
         .count();
     let report = json!({
         "run_dir": run_dir,
@@ -134,7 +146,10 @@ fn main() {
 
     println!(
         "Extraction benchmark: precision {:.3}, recall {:.3}, F1 {:.3}",
-        report.get("precision").and_then(Value::as_f64).unwrap_or(0.0),
+        report
+            .get("precision")
+            .and_then(Value::as_f64)
+            .unwrap_or(0.0),
         report.get("recall").and_then(Value::as_f64).unwrap_or(0.0),
         report.get("f1").and_then(Value::as_f64).unwrap_or(0.0)
     );
@@ -153,7 +168,9 @@ fn latest_run_dir(repo: &Path) -> PathBuf {
 
 fn json_files(dir: &Path) -> Vec<PathBuf> {
     let mut files = Vec::new();
-    for entry in fs::read_dir(dir).unwrap_or_else(|err| panic!("failed to read {}: {err}", dir.display())) {
+    for entry in
+        fs::read_dir(dir).unwrap_or_else(|err| panic!("failed to read {}: {err}", dir.display()))
+    {
         let path = entry.expect("failed to read directory entry").path();
         if path.extension().and_then(|value| value.to_str()) == Some("json") {
             files.push(path);
@@ -281,9 +298,7 @@ fn values_equal(left: Option<&Value>, right: Option<&Value>) -> bool {
                 (Some(left_time), Some(right_time)) => left_time == right_time,
                 _ => false,
             };
-            left == right
-                || same_date
-                || same_time
+            left == right || same_date || same_time
         }
         (Some(a), Some(b)) => a == b,
         _ => false,
@@ -292,7 +307,10 @@ fn values_equal(left: Option<&Value>, right: Option<&Value>) -> bool {
 
 fn canonical_date(value: &str) -> Option<String> {
     let text = value.trim();
-    if text.len() == 10 && text.as_bytes().get(4) == Some(&b'-') && text.as_bytes().get(7) == Some(&b'-') {
+    if text.len() == 10
+        && text.as_bytes().get(4) == Some(&b'-')
+        && text.as_bytes().get(7) == Some(&b'-')
+    {
         let year = &text[0..4];
         let month = &text[5..7];
         let day = &text[8..10];
@@ -363,23 +381,38 @@ fn benchmark_markdown(report: &Value) -> String {
     ));
     text.push_str(&format!(
         "- Cases checked: {}\n",
-        report.get("cases_checked").and_then(Value::as_u64).unwrap_or(0)
+        report
+            .get("cases_checked")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
     ));
     text.push_str(&format!(
         "- Truth fields: {}\n",
-        report.get("truth_fields").and_then(Value::as_u64).unwrap_or(0)
+        report
+            .get("truth_fields")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
     ));
     text.push_str(&format!(
         "- Predicted fields: {}\n",
-        report.get("predicted_fields").and_then(Value::as_u64).unwrap_or(0)
+        report
+            .get("predicted_fields")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
     ));
     text.push_str(&format!(
         "- Correct fields: {}\n",
-        report.get("correct_fields").and_then(Value::as_u64).unwrap_or(0)
+        report
+            .get("correct_fields")
+            .and_then(Value::as_u64)
+            .unwrap_or(0)
     ));
     text.push_str(&format!(
         "- Precision: {:.3}\n",
-        report.get("precision").and_then(Value::as_f64).unwrap_or(0.0)
+        report
+            .get("precision")
+            .and_then(Value::as_f64)
+            .unwrap_or(0.0)
     ));
     text.push_str(&format!(
         "- Recall: {:.3}\n",

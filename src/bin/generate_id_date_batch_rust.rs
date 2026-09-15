@@ -1,7 +1,7 @@
 use printpdf::{
     BuiltinFont, Color, ColorBits, ColorSpace, Image, ImageFilter, ImageTransform, ImageXObject,
     IndirectFontRef, Line, Mm, PdfDocument, PdfDocumentReference, PdfLayerReference, Point,
-    Px, Rgb,
+    Polygon, PolygonMode, Px, Rgb,
     image_crate::{ColorType, codecs::jpeg::JpegEncoder, io::Reader as ImageReader},
 };
 use rand::distributions::WeightedIndex;
@@ -24,6 +24,34 @@ const PAGE_HEIGHT_PT: f64 = 841.89;
 const PAGE_WIDTH_MM: f32 = 210.0;
 const PAGE_HEIGHT_MM: f32 = 297.0;
 const PAGE_PREVIEW_DIR: &str = "templates/page_previews_cleaned";
+const PRAE2_PAGE_PREVIEW_DIR: &str = "templates/prae2_page_previews";
+
+#[derive(Clone, Copy, PartialEq)]
+enum TemplateSet {
+    Standard,
+    Prae2,
+}
+
+impl TemplateSet {
+    fn from_env() -> Self {
+        match env::var("FHIR_TEMPLATE_SET")
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase()
+            .as_str()
+        {
+            "prae2" | "prae-op-2" | "prae_op_2" => Self::Prae2,
+            _ => Self::Standard,
+        }
+    }
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Standard => "standard",
+            Self::Prae2 => "prae2",
+        }
+    }
+}
 
 #[derive(Clone, Copy)]
 struct SimpleDate {
@@ -72,6 +100,10 @@ struct HandwritingProfile {
 struct CaseRecord {
     case_number: String,
     case_id: String,
+    patient_name: String,
+    patient_address: String,
+    patient_phone: String,
+    referring_doctor: String,
     exam_date: String,
     examiner: String,
     op_date: String,
@@ -213,6 +245,7 @@ fn main() {
         .and_then(|value| value.parse::<usize>().ok())
         .unwrap_or(CASE_COUNT);
     let cases = generate_cases(case_count);
+    let template_set = TemplateSet::from_env();
     let output_root = PathBuf::from(OUTPUT_ROOT);
     let generated_at_unix = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -232,12 +265,12 @@ fn main() {
     let json = serde_json::to_string_pretty(&cases).expect("failed to serialize cases");
     fs::write(&manifest_path, json).expect("failed to write Rust manifest");
 
-    render_cases_rust(&cases, &out_dir).expect("failed to render PDFs in Rust");
+    render_cases_rust(&cases, &out_dir, template_set).expect("failed to render PDFs in Rust");
 
     write_fhir_responses(&cases, &out_dir.join("fhir_responses"))
         .expect("failed to write Rust FHIR QuestionnaireResponse files");
 
-    write_quality_control_reports(&cases, &out_dir)
+    write_quality_control_reports(&cases, &out_dir, template_set)
         .expect("failed to write Rust quality-control reports");
 
     let latest_run = json!({
@@ -245,6 +278,7 @@ fn main() {
         "generated_at_unix": generated_at_unix,
         "case_count": cases.len(),
         "run_dir": out_dir,
+        "template_set": template_set.as_str(),
         "manifest": out_dir.join("id_date_manifest.json"),
         "quality_control_report": out_dir.join("quality_control_report.json"),
         "quality_control_summary": out_dir.join("quality_control_summary.md"),
@@ -267,7 +301,11 @@ fn main() {
     );
 }
 
-fn render_cases_rust(cases: &[CaseRecord], out_dir: &Path) -> std::io::Result<()> {
+fn render_cases_rust(
+    cases: &[CaseRecord],
+    out_dir: &Path,
+    template_set: TemplateSet,
+) -> std::io::Result<()> {
     fs::create_dir_all(out_dir)?;
     write_manifest_files(cases, out_dir)?;
 
@@ -277,12 +315,13 @@ fn render_cases_rust(cases: &[CaseRecord], out_dir: &Path) -> std::io::Result<()
             "use_case_{}_{}.pdf",
             case.case_number, case.case_id
         ));
-        render_case_pdf_rust(case, &pdf_path)?;
+        render_case_pdf_rust(case, &pdf_path, template_set)?;
         audit.push(json!({
             "case_number": case.case_number,
             "case_id": case.case_id,
             "pdf": pdf_path,
             "renderer": "rust-printpdf",
+            "template_set": template_set.as_str(),
             "pages": 5,
         }));
     }
@@ -317,12 +356,16 @@ fn write_manifest_files(cases: &[CaseRecord], out_dir: &Path) -> std::io::Result
     fs::write(out_dir.join("id_date_manifest.json"), manifest_json)?;
 
     let mut csv = String::new();
-    csv.push_str("case_number,case_id,exam_date,examiner,op_date,birth_date,motilium_time,t1_time,madopar_dose_mg,madopar_time,t2_time,dbs_system,program_number,moca_score,mattis_score\n");
+    csv.push_str("case_number,case_id,patient_name,patient_address,patient_phone,referring_doctor,exam_date,examiner,op_date,birth_date,motilium_time,t1_time,madopar_dose_mg,madopar_time,t2_time,dbs_system,program_number,moca_score,mattis_score\n");
     for case in cases {
         csv.push_str(&format!(
-            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}\n",
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}\n",
             case.case_number,
             case.case_id,
+            case.patient_name,
+            case.patient_address,
+            case.patient_phone,
+            case.referring_doctor,
             case.exam_date,
             case.examiner,
             case.op_date,
@@ -342,7 +385,11 @@ fn write_manifest_files(cases: &[CaseRecord], out_dir: &Path) -> std::io::Result
     Ok(())
 }
 
-fn render_case_pdf_rust(case: &CaseRecord, out_path: &Path) -> std::io::Result<()> {
+fn render_case_pdf_rust(
+    case: &CaseRecord,
+    out_path: &Path,
+    template_set: TemplateSet,
+) -> std::io::Result<()> {
     let (doc, page1, layer1) = PdfDocument::new(
         &format!("use_case_{}_{}", case.case_number, case.case_id),
         Mm(PAGE_WIDTH_MM),
@@ -350,6 +397,9 @@ fn render_case_pdf_rust(case: &CaseRecord, out_path: &Path) -> std::io::Result<(
         "Page 1",
     );
     let font = load_handwriting_font(&doc, case);
+    let printed_font = doc
+        .add_builtin_font(BuiltinFont::HelveticaBold)
+        .expect("failed to load built-in PDF font");
 
     for page_index in 0..5 {
         let layer = if page_index == 0 {
@@ -363,17 +413,28 @@ fn render_case_pdf_rust(case: &CaseRecord, out_path: &Path) -> std::io::Result<(
             doc.get_page(page).get_layer(layer)
         };
 
-        draw_page_background(&layer, page_index)?;
+        draw_page_background(&layer, page_index, template_set)?;
         let mut rng = StdRng::seed_from_u64(
             case.case_number.parse::<u64>().unwrap_or(1) * 10_000 + page_index as u64,
         );
-        match page_index {
-            0 => render_page_one(&layer, &font, case, &mut rng),
-            1 => render_page_two(&layer, &font, case, &mut rng),
-            2 => render_page_three(&layer, &font, case, &mut rng),
-            3 => render_page_four(&layer, &font, case, &mut rng),
-            4 => render_page_five(&layer, &font, case, &mut rng),
-            _ => {}
+        if template_set == TemplateSet::Prae2 {
+            match page_index {
+                0 => render_prae2_page_one(&layer, &font, case, &mut rng),
+                1 => render_prae2_page_two(&layer, &font, &printed_font, case, &mut rng),
+                2 => render_prae2_page_three(&layer, &font, case, &mut rng),
+                3 => render_prae2_page_four(&layer, &font, case, &mut rng),
+                4 => render_prae2_page_five(&layer, &font, case, &mut rng),
+                _ => {}
+            }
+        } else {
+            match page_index {
+                0 => render_page_one(&layer, &font, case, &mut rng),
+                1 => render_page_two(&layer, &font, case, &mut rng),
+                2 => render_page_three(&layer, &font, case, &mut rng),
+                3 => render_page_four(&layer, &font, case, &mut rng),
+                4 => render_page_five(&layer, &font, case, &mut rng),
+                _ => {}
+            }
         }
     }
 
@@ -384,24 +445,52 @@ fn render_case_pdf_rust(case: &CaseRecord, out_path: &Path) -> std::io::Result<(
     Ok(())
 }
 
-fn draw_page_background(layer: &PdfLayerReference, page_index: usize) -> std::io::Result<()> {
-    draw_image_page_background(layer, page_index)?;
+fn draw_page_background(
+    layer: &PdfLayerReference,
+    page_index: usize,
+    template_set: TemplateSet,
+) -> std::io::Result<()> {
+    draw_image_page_background(layer, page_index, template_set)?;
     Ok(())
 }
 
-fn draw_image_page_background(layer: &PdfLayerReference, page_index: usize) -> std::io::Result<()> {
-    let preview_path = if page_index == 0 {
-        PathBuf::from("rendered_forms/mds_reference_previews/template_page_1.png")
-    } else if page_index == 1 {
-        PathBuf::from("rendered_forms/mds_reference_previews/template_page_2.png")
-    } else if page_index == 2 {
-        PathBuf::from("rendered_forms/mds_reference_previews/template_page_3.png")
-    } else if page_index == 3 {
-        PathBuf::from("rendered_forms/mds_reference_previews/template_page_4.png")
-    } else if page_index == 4 {
-        PathBuf::from("rendered_forms/mds_reference_previews/template_page_5.png")
-    } else {
-        Path::new(PAGE_PREVIEW_DIR).join(format!("page_{}.png", page_index + 1))
+fn draw_image_page_background(
+    layer: &PdfLayerReference,
+    page_index: usize,
+    template_set: TemplateSet,
+) -> std::io::Result<()> {
+    let preview_path = match template_set {
+        TemplateSet::Prae2 => {
+            if page_index == 2 {
+                PathBuf::from("rendered_forms/mds_reference_previews/template_page_3.png")
+            } else {
+                let cleaned =
+                    Path::new(PRAE2_PAGE_PREVIEW_DIR).join(format!("page_{}.png", page_index + 1));
+                if cleaned.exists() {
+                    cleaned
+                } else {
+                    PathBuf::from(format!(
+                        "rendered_forms/prae2_reference_previews/template_page_{}.png",
+                        page_index + 1
+                    ))
+                }
+            }
+        }
+        TemplateSet::Standard => {
+            if page_index == 0 {
+                PathBuf::from("rendered_forms/mds_reference_previews/template_page_1.png")
+            } else if page_index == 1 {
+                PathBuf::from("rendered_forms/mds_reference_previews/template_page_2.png")
+            } else if page_index == 2 {
+                PathBuf::from("rendered_forms/mds_reference_previews/template_page_3.png")
+            } else if page_index == 3 {
+                PathBuf::from("rendered_forms/mds_reference_previews/template_page_4.png")
+            } else if page_index == 4 {
+                PathBuf::from("rendered_forms/mds_reference_previews/template_page_5.png")
+            } else {
+                Path::new(PAGE_PREVIEW_DIR).join(format!("page_{}.png", page_index + 1))
+            }
+        }
     };
     let decoded = ImageReader::open(&preview_path)
         .map_err(std::io::Error::other)?
@@ -535,6 +624,68 @@ fn render_page_one(
     }
 }
 
+fn render_prae2_page_one(
+    layer: &PdfLayerReference,
+    font: &printpdf::IndirectFontRef,
+    case: &CaseRecord,
+    rng: &mut StdRng,
+) {
+    draw_value(layer, font, &case.case_id, 425.0, 96.0, 14.0, case, rng);
+    draw_line_safe_date(layer, font, &case.exam_date, 258.0, 185.2, 10.8, case, rng);
+    draw_line_safe_text(
+        layer,
+        font,
+        &case.patient_name,
+        259.0,
+        219.4,
+        10.0,
+        case,
+        rng,
+    );
+    draw_line_safe_date(layer, font, &case.birth_date, 259.0, 242.9, 10.2, case, rng);
+    draw_line_safe_text(
+        layer,
+        font,
+        &case.patient_address,
+        259.0,
+        266.8,
+        8.4,
+        case,
+        rng,
+    );
+    draw_line_safe_text(
+        layer,
+        font,
+        &case.patient_phone,
+        259.0,
+        288.8,
+        9.1,
+        case,
+        rng,
+    );
+    draw_line_safe_text(
+        layer,
+        font,
+        &case.referring_doctor,
+        259.0,
+        312.8,
+        8.4,
+        case,
+        rng,
+    );
+
+    for (enabled, y) in [
+        (&case.motor_scores_done, 390.0),
+        (&case.moca_done, 552.0),
+        (&case.mattis_done, 530.0),
+        (&case.patient_questionnaires_done, 622.0),
+    ] {
+        if bool_from_string(enabled) {
+            draw_prae2_completion_check(layer, 475.0, y, case, rng);
+        }
+    }
+}
+
 fn render_page_two(
     layer: &PdfLayerReference,
     font: &printpdf::IndirectFontRef,
@@ -571,6 +722,215 @@ fn render_page_two(
     }
 
     render_page_two_summary(layer, font, case, rng);
+}
+
+fn render_prae2_page_two(
+    layer: &PdfLayerReference,
+    font: &printpdf::IndirectFontRef,
+    printed_font: &printpdf::IndirectFontRef,
+    case: &CaseRecord,
+    rng: &mut StdRng,
+) {
+    let summary = &case.page2_summary;
+    cover_prae2_page_two_old_answers(layer, printed_font);
+    cover_prae2_page_two_header_answers(layer);
+    draw_prae2_page_two_table_labels(layer, printed_font);
+    draw_prae2_table_value(layer, font, &case.case_id, 250.0, 101.8, 11.6, case, rng);
+    draw_line_safe_text(
+        layer,
+        font,
+        &case.patient_name,
+        200.5,
+        124.1,
+        11.5,
+        case,
+        rng,
+    );
+    draw_line_safe_date(layer, font, &case.exam_date, 199.0, 159.1, 13.5, case, rng);
+
+    for (value, x, y, size) in [
+        (summary.bdi_ii.to_string(), 234.5, 247.6, 17.2),
+        (summary.ipq_icd.to_string(), 234.5, 274.0, 16.0),
+        (summary.ipq.to_string(), 234.5, 292.5, 16.0),
+        (case.mattis_score.clone(), 224.5, 320.4, 16.8),
+        (case.moca_score.clone(), 224.5, 351.0, 16.4),
+        (summary.fog_q.to_string(), 224.5, 386.0, 16.0),
+        (summary.nms.to_string(), 222.5, 491.0, 15.3),
+    ] {
+        draw_prae2_table_value(layer, font, &value, x, y, size, case, rng);
+    }
+
+    for (label, x, y, size) in [
+        ("/84", 259.0, 250.0, 8.8),
+        ("ICD", 198.0, 277.0, 8.6),
+        ("/64", 259.0, 277.0, 8.4),
+        ("IPQ", 198.0, 295.5, 8.6),
+        ("/112", 259.0, 295.5, 8.4),
+        ("/144", 259.0, 323.0, 8.6),
+        ("/30", 259.0, 354.0, 8.6),
+        ("/64", 259.0, 389.0, 8.6),
+    ] {
+        draw_printed_label(layer, printed_font, label, x, y, size);
+    }
+
+    for (key, x) in [
+        ("si", 204.0),
+        ("mobi", 246.0),
+        ("adl", 288.0),
+        ("ew", 330.0),
+        ("stig", 371.0),
+        ("su", 414.0),
+        ("kog", 455.0),
+        ("kom", 497.0),
+        ("ku", 539.0),
+    ] {
+        let pct = format!("{}%", summary.pdq39[key]);
+        draw_prae2_table_value(layer, font, &pct, x, 436.8, 10.1, case, rng);
+    }
+
+    for (condition, x, check_x) in [
+        ("stim_on_med_off", 233.0, 230.0),
+        ("stim_on_med_on", 322.0, 319.0),
+    ] {
+        if summary.gait_rite_done[condition] {
+            draw_prae2_small_check(layer, check_x, 649.8, case, rng);
+        }
+        draw_prae2_table_value(
+            layer,
+            font,
+            &summary.berg_balance[condition].to_string(),
+            x,
+            554.4,
+            16.4,
+            case,
+            rng,
+        );
+        draw_printed_label(layer, printed_font, "/28", x + 20.0, 559.5, 8.0);
+
+        draw_prae2_table_value(
+            layer,
+            font,
+            &summary.fog_ziegler[condition].to_string(),
+            x,
+            597.8,
+            16.1,
+            case,
+            rng,
+        );
+        draw_printed_label(layer, printed_font, "/36", x + 20.0, 603.0, 8.0);
+
+        let gait = &summary.gait_rite[condition];
+        for (value, dx, y, size) in [
+            (gait.walk_1_seconds.clone(), -35.0, 654.0, 13.9),
+            (gait.walk_1_steps.to_string(), -35.0, 668.2, 13.7),
+            (gait.walk_1_freezing.to_string(), -35.0, 682.0, 13.5),
+        ] {
+            if !value.is_empty() {
+                draw_prae2_table_value(layer, font, &value, x + dx, y, size, case, rng);
+            }
+        }
+        draw_printed_label(layer, printed_font, "s", x + 24.0, 657.9, 6.8);
+        draw_printed_label(layer, printed_font, "Schritte", x + 24.0, 672.0, 6.8);
+        draw_printed_label(layer, printed_font, "Freezing", x + 24.0, 685.7, 6.8);
+
+        draw_prae2_table_value(
+            layer,
+            font,
+            &summary.schwab_england[condition].to_string(),
+            x,
+            701.0,
+            17.0,
+            case,
+            rng,
+        );
+        draw_printed_label(layer, printed_font, "%", x + 23.0, 705.2, 8.0);
+    }
+}
+
+fn cover_prae2_page_two_old_answers(_layer: &PdfLayerReference, _printed_font: &IndirectFontRef) {
+    // Old answers are removed during template preparation. Runtime white patches made
+    // the page look pasted and erased restored scan lines, so rendering stays overlay-only.
+}
+
+fn draw_prae2_page_two_table_labels(layer: &PdfLayerReference, printed_font: &IndirectFontRef) {
+    for (label, x) in [
+        ("SI", 203.0),
+        ("Mobi", 241.0),
+        ("ADL", 285.0),
+        ("EW", 329.0),
+        ("Stig.", 366.0),
+        ("SU", 413.0),
+        ("Kog.", 451.0),
+        ("Kom.", 491.0),
+        ("KU", 535.0),
+    ] {
+        draw_printed_label(layer, printed_font, label, x, 425.0, 9.0);
+    }
+
+    draw_printed_label(layer, printed_font, "Med OFF", 207.0, 542.0, 9.0);
+    draw_printed_label(layer, printed_font, "Med ON", 296.0, 542.0, 9.0);
+}
+
+fn cover_prae2_page_two_header_answers(layer: &PdfLayerReference) {
+    draw_white_rect(layer, 244.0, 90.8, 102.0, 18.5);
+    draw_white_rect(layer, 154.0, 115.0, 188.0, 24.0);
+    draw_white_rect(layer, 154.0, 150.0, 188.0, 25.0);
+    draw_form_line(layer, 176.0, 132.8, 330.0, 132.8, 0.43);
+    draw_form_line(layer, 176.0, 169.7, 330.0, 169.7, 0.45);
+}
+
+fn draw_printed_label(
+    layer: &PdfLayerReference,
+    font: &IndirectFontRef,
+    value: &str,
+    x_pt: f64,
+    y_pt: f64,
+    font_size: f64,
+) {
+    layer.set_fill_color(Color::Rgb(Rgb::new(0.02, 0.02, 0.02, None)));
+    layer.use_text(
+        value,
+        font_size as f32,
+        Mm(pt_to_mm(x_pt)),
+        Mm(pt_to_mm(PAGE_HEIGHT_PT - y_pt - font_size * 0.30)),
+        font,
+    );
+}
+
+fn draw_white_rect(layer: &PdfLayerReference, x: f64, y: f64, width: f64, height: f64) {
+    layer.set_fill_color(Color::Rgb(Rgb::new(1.0, 1.0, 1.0, None)));
+    let polygon = Polygon {
+        rings: vec![vec![
+            (
+                Point::new(Mm(pt_to_mm(x)), Mm(pt_to_mm(PAGE_HEIGHT_PT - y))),
+                false,
+            ),
+            (
+                Point::new(Mm(pt_to_mm(x + width)), Mm(pt_to_mm(PAGE_HEIGHT_PT - y))),
+                false,
+            ),
+            (
+                Point::new(
+                    Mm(pt_to_mm(x + width)),
+                    Mm(pt_to_mm(PAGE_HEIGHT_PT - y - height)),
+                ),
+                false,
+            ),
+            (
+                Point::new(Mm(pt_to_mm(x)), Mm(pt_to_mm(PAGE_HEIGHT_PT - y - height))),
+                false,
+            ),
+        ]],
+        mode: PolygonMode::Fill,
+        ..Default::default()
+    };
+    layer.add_polygon(polygon);
+}
+
+fn draw_form_line(layer: &PdfLayerReference, x0: f64, y0: f64, x1: f64, y1: f64, thickness: f64) {
+    layer.set_outline_color(Color::Rgb(Rgb::new(0.015, 0.015, 0.015, None)));
+    layer.set_outline_thickness(thickness as f32);
+    draw_polyline(layer, &[(x0, y0), (x1, y1)], false);
 }
 
 fn render_page_two_summary(
@@ -694,7 +1054,7 @@ fn render_page_three(
             &case.mds.part_ia[link_id].to_string(),
             223.0,
             y + 3.2,
-            8.2,
+            11.4,
             case,
             rng,
         );
@@ -714,7 +1074,7 @@ fn render_page_three(
             &case.mds.part_i[link_id].to_string(),
             223.0,
             y + 3.2,
-            8.2,
+            11.4,
             case,
             rng,
         );
@@ -740,7 +1100,7 @@ fn render_page_three(
             &case.mds.part_ii[link_id].to_string(),
             223.0,
             y + 3.2,
-            8.2,
+            11.4,
             case,
             rng,
         );
@@ -748,8 +1108,26 @@ fn render_page_three(
 
     for (link_id, y) in part_iii_rows() {
         let row = &case.mds.part_iii[link_id];
-        draw_value(layer, font, &row["a"].to_string(), 429.0, y + 3.2, 8.2, case, rng);
-        draw_value(layer, font, &row["b"].to_string(), 462.0, y + 3.2, 8.2, case, rng);
+        draw_value(
+            layer,
+            font,
+            &row["a"].to_string(),
+            429.0,
+            y + 3.2,
+            11.2,
+            case,
+            rng,
+        );
+        draw_value(
+            layer,
+            font,
+            &row["b"].to_string(),
+            462.0,
+            y + 3.2,
+            11.2,
+            case,
+            rng,
+        );
     }
     for (value, x, y) in [
         (case.mds.totals["part_ia"], 219.0, 285.0),
@@ -758,7 +1136,7 @@ fn render_page_three(
         (case.mds.totals["part_iii_a"], 426.0, 696.0),
         (case.mds.totals["part_iii_b"], 458.0, 696.0),
     ] {
-        draw_value(layer, font, &value.to_string(), x, y, 9.5, case, rng);
+        draw_value(layer, font, &value.to_string(), x, y, 12.8, case, rng);
     }
 
     draw_check(layer, 203.0, 319.0, case, rng);
@@ -785,6 +1163,21 @@ fn render_page_three(
     }
     draw_check(layer, 424.0, 747.0, case, rng);
     draw_check(layer, 461.0, 747.0, case, rng);
+}
+
+fn render_prae2_page_three(
+    layer: &PdfLayerReference,
+    font: &printpdf::IndirectFontRef,
+    case: &CaseRecord,
+    rng: &mut StdRng,
+) {
+    cover_prae2_page_three_old_answers(layer);
+    render_page_three(layer, font, case, rng);
+}
+
+fn cover_prae2_page_three_old_answers(_layer: &PdfLayerReference) {
+    // The prepared template already removes previous answer marks while preserving
+    // detected form lines. Avoid runtime redaction so page 3 keeps the scanned grid.
 }
 
 fn render_page_four(
@@ -839,6 +1232,62 @@ fn render_page_four(
     }
 }
 
+fn render_prae2_page_four(
+    layer: &PdfLayerReference,
+    font: &printpdf::IndirectFontRef,
+    case: &CaseRecord,
+    rng: &mut StdRng,
+) {
+    cover_prae2_page_four_old_answers(layer);
+    draw_value(layer, font, &case.case_id, 392.0, 52.0, 12.4, case, rng);
+    draw_line_safe_date(layer, font, &case.exam_date, 392.0, 77.0, 11.6, case, rng);
+
+    draw_prae2_table_value(
+        layer,
+        font,
+        &case.mds_part_iv.total.to_string(),
+        248.0,
+        97.0,
+        12.4,
+        case,
+        rng,
+    );
+
+    for (link_id, x, y) in [
+        ("4.1", 265.0, 119.0),
+        ("4.2", 265.0, 138.0),
+        ("4.3", 265.0, 162.0),
+        ("4.4", 265.0, 185.0),
+        ("4.5", 265.0, 212.0),
+        ("4.6", 265.0, 244.0),
+    ] {
+        draw_prae2_table_value(
+            layer,
+            font,
+            &case.mds_part_iv.items[link_id].to_string(),
+            x,
+            y,
+            12.0,
+            case,
+            rng,
+        );
+    }
+}
+
+fn cover_prae2_page_four_old_answers(layer: &PdfLayerReference) {
+    for (x, y, w, h) in [
+        (236.0, 84.0, 54.0, 23.0),
+        (246.0, 106.0, 42.0, 22.0),
+        (246.0, 125.0, 42.0, 22.0),
+        (246.0, 148.0, 42.0, 24.0),
+        (246.0, 171.0, 42.0, 25.0),
+        (246.0, 199.0, 42.0, 25.0),
+        (246.0, 231.0, 42.0, 25.0),
+    ] {
+        draw_white_rect(layer, x, y, w, h);
+    }
+}
+
 fn render_page_five(
     layer: &PdfLayerReference,
     font: &printpdf::IndirectFontRef,
@@ -864,11 +1313,7 @@ fn render_page_five(
     ]);
     for (row, cols) in &case.fog.items {
         for (col, cell) in cols {
-            let mark = if cell.score == 0 {
-                "O".to_string()
-            } else {
-                cell.score.to_string()
-            };
+            let mark = cell.score.to_string();
             draw_value(
                 layer,
                 font,
@@ -892,6 +1337,61 @@ fn render_page_five(
             case,
             rng,
         );
+    }
+}
+
+fn render_prae2_page_five(
+    layer: &PdfLayerReference,
+    font: &printpdf::IndirectFontRef,
+    case: &CaseRecord,
+    rng: &mut StdRng,
+) {
+    draw_value(layer, font, &case.case_id, 250.0, 79.0, 12.5, case, rng);
+    draw_value(layer, font, &case.exam_date, 455.0, 79.0, 12.5, case, rng);
+
+    let columns = [
+        ("stim_on_med_off", "a", 455.0),
+        ("stim_on_med_on", "b", 488.0),
+    ];
+    let row_y = BTreeMap::from([
+        ("1", 207.0),
+        ("2", 222.0),
+        ("3", 237.0),
+        ("4", 252.0),
+        ("5", 281.0),
+        ("6", 297.0),
+        ("7", 312.0),
+        ("8", 327.0),
+        ("9", 358.0),
+        ("10", 373.0),
+        ("11", 388.0),
+        ("12", 403.0),
+    ]);
+
+    for (_, col, x) in columns {
+        for row in 1..=12 {
+            let row_key = row.to_string();
+            if let Some(cell) = case
+                .fog
+                .items
+                .get(&row_key)
+                .and_then(|row_data| row_data.get(col))
+            {
+                draw_value(
+                    layer,
+                    font,
+                    &cell.score.to_string(),
+                    x,
+                    row_y[row_key.as_str()],
+                    11.8,
+                    case,
+                    rng,
+                );
+            }
+        }
+        if let Some(total) = case.fog.totals.get(col) {
+            draw_value(layer, font, &total.to_string(), x, 468.0, 12.2, case, rng);
+        }
     }
 }
 
@@ -997,10 +1497,12 @@ fn draw_value_sequence(
     let wave = case.stroke_style.baseline_wave.clamp(0.12, 0.76) * writer_mode.wave;
     for (idx, ch) in value.chars().enumerate() {
         let phase = idx as f64 * 0.82 + case.stroke_style.style_bias;
-        let char_x =
-            cursor_x + rng.gen_range(-0.22..=0.24) * writer_mode.x_jitter + phase.sin() * jitter * 3.0;
-        let char_y =
-            baseline + rng.gen_range(-0.30..=0.34) * writer_mode.y_jitter + phase.cos() * wave * 0.28;
+        let char_x = cursor_x
+            + rng.gen_range(-0.22..=0.24) * writer_mode.x_jitter
+            + phase.sin() * jitter * 3.0;
+        let char_y = baseline
+            + rng.gen_range(-0.30..=0.34) * writer_mode.y_jitter
+            + phase.cos() * wave * 0.28;
         let char_size = font_size
             * rng.gen_range(
                 1.0 - case.stroke_style.pressure_variation * writer_mode.pressure_down
@@ -1013,11 +1515,11 @@ fn draw_value_sequence(
             Mm(pt_to_mm(PAGE_HEIGHT_PT - char_y - char_size * 0.54)),
             font,
         );
-        if ch == '1' {
+        if ch == '1' && rng.gen_bool(0.22) {
             layer.use_text(
                 ch.to_string(),
-                char_size as f32,
-                Mm(pt_to_mm(char_x + 0.20)),
+                (char_size * 0.98) as f32,
+                Mm(pt_to_mm(char_x + rng.gen_range(0.08..=0.16))),
                 Mm(pt_to_mm(PAGE_HEIGHT_PT - char_y - char_size * 0.54)),
                 font,
             );
@@ -1025,6 +1527,136 @@ fn draw_value_sequence(
         cursor_x += font_size * char_advance(ch) * width_scale + spacing * 3.0;
         baseline += rng.gen_range(-0.025..=0.025);
     }
+}
+
+fn draw_prae2_table_value(
+    layer: &PdfLayerReference,
+    font: &IndirectFontRef,
+    value: &str,
+    x_pt: f64,
+    y_pt: f64,
+    font_size: f64,
+    case: &CaseRecord,
+    rng: &mut StdRng,
+) {
+    if value.is_empty() || value == "-" {
+        return;
+    }
+
+    let (r, g, b) = pen_rgb(case);
+    layer.set_fill_color(Color::Rgb(Rgb::new(r, g, b, None)));
+
+    let writer_mode = handwriting_visual_mode(case);
+    let size = (font_size
+        * case
+            .handwriting_size_scale
+            .parse::<f64>()
+            .unwrap_or(1.0)
+            .clamp(0.98, 1.20)
+        * rng.gen_range(1.075..=1.145))
+    .max(8.4);
+    let mut cursor_x = x_pt + rng.gen_range(-0.25..=0.28);
+    let baseline = y_pt + rng.gen_range(-0.16..=0.18);
+    let width_scale = case.stroke_style.width_scale.clamp(0.86, 1.06) * writer_mode.width;
+    let spacing = case.stroke_style.digit_spacing.clamp(0.015, 0.07) * writer_mode.spacing;
+
+    for (idx, ch) in value.chars().enumerate() {
+        let phase = idx as f64 * 0.68 + case.stroke_style.style_bias;
+        let char_size = size * rng.gen_range(0.990..=1.035);
+        let char_x = cursor_x + rng.gen_range(-0.08..=0.10) + phase.sin() * 0.035;
+        let char_y = baseline + rng.gen_range(-0.055..=0.065) + phase.cos() * 0.035;
+        layer.use_text(
+            ch.to_string(),
+            char_size as f32,
+            Mm(pt_to_mm(char_x)),
+            Mm(pt_to_mm(PAGE_HEIGHT_PT - char_y - char_size * 0.34)),
+            font,
+        );
+        cursor_x += font_size * char_advance(ch) * width_scale + spacing * 2.1;
+    }
+}
+
+fn draw_line_safe_date(
+    layer: &PdfLayerReference,
+    font: &IndirectFontRef,
+    value: &str,
+    x_pt: f64,
+    y_pt: f64,
+    font_size: f64,
+    case: &CaseRecord,
+    rng: &mut StdRng,
+) {
+    if value.is_empty() || value == "-" {
+        return;
+    }
+    let (r, g, b) = pen_rgb(case);
+    layer.set_fill_color(Color::Rgb(Rgb::new(r, g, b, None)));
+
+    let writer_mode = handwriting_visual_mode(case);
+    let mut cursor_x = x_pt + rng.gen_range(-0.35..=0.35);
+    let baseline = y_pt + rng.gen_range(-0.10..=0.12);
+    let width_scale = case.stroke_style.width_scale.clamp(0.88, 1.06) * writer_mode.width;
+    let spacing = case.stroke_style.digit_spacing.clamp(0.02, 0.08) * writer_mode.spacing;
+
+    for (idx, ch) in value.chars().enumerate() {
+        let phase = idx as f64 * 0.72 + case.stroke_style.style_bias;
+        let char_x = cursor_x + rng.gen_range(-0.10..=0.12) + phase.sin() * 0.04;
+        let char_y = baseline + rng.gen_range(-0.05..=0.06) + phase.cos() * 0.03;
+        let char_size = font_size * rng.gen_range(0.985..=1.025);
+        layer.use_text(
+            ch.to_string(),
+            char_size as f32,
+            Mm(pt_to_mm(char_x)),
+            Mm(pt_to_mm(PAGE_HEIGHT_PT - char_y - char_size * 0.04)),
+            font,
+        );
+        cursor_x += font_size * char_advance(ch) * width_scale + spacing * 2.4;
+    }
+}
+
+fn draw_line_safe_text(
+    layer: &PdfLayerReference,
+    font: &IndirectFontRef,
+    value: &str,
+    x_pt: f64,
+    y_pt: f64,
+    font_size: f64,
+    case: &CaseRecord,
+    rng: &mut StdRng,
+) {
+    if value.is_empty() || value == "-" {
+        return;
+    }
+    let (r, g, b) = pen_rgb(case);
+    layer.set_fill_color(Color::Rgb(Rgb::new(r, g, b, None)));
+
+    let writer_mode = handwriting_visual_mode(case);
+    let size = font_size
+        * case
+            .handwriting_size_scale
+            .parse::<f64>()
+            .unwrap_or(1.0)
+            .clamp(0.88, 1.02)
+        * rng.gen_range(0.98..=1.04);
+    let x = x_pt + rng.gen_range(-0.35..=0.45);
+    let y = y_pt + rng.gen_range(-0.12..=0.14);
+    let max_chars = if size < 9.0 { 38 } else { 30 };
+    let rendered = truncate_for_line(value, max_chars);
+
+    layer.use_text(
+        rendered,
+        size as f32,
+        Mm(pt_to_mm(x + writer_mode.x_jitter * 0.12)),
+        Mm(pt_to_mm(PAGE_HEIGHT_PT - y - size * 0.06)),
+        font,
+    );
+}
+
+fn truncate_for_line(value: &str, max_chars: usize) -> String {
+    if value.chars().count() <= max_chars {
+        return value.to_string();
+    }
+    value.chars().take(max_chars).collect()
 }
 
 #[derive(Clone, Copy)]
@@ -1040,12 +1672,7 @@ struct HandwritingVisualMode {
 }
 
 fn handwriting_visual_mode(case: &CaseRecord) -> HandwritingVisualMode {
-    match case
-        .handwriting_profile
-        .parse::<usize>()
-        .unwrap_or(0)
-        % 6
-    {
+    match case.handwriting_profile.parse::<usize>().unwrap_or(0) % 6 {
         // Compact clinical-note rhythm: small, fast, slightly compressed.
         0 => HandwritingVisualMode {
             width: 0.96,
@@ -1135,10 +1762,7 @@ fn draw_check(
 ) {
     let (r, g, b) = pen_rgb(case);
     layer.set_outline_color(Color::Rgb(Rgb::new(r, g, b, None)));
-    let writer = case
-        .handwriting_profile
-        .parse::<usize>()
-        .unwrap_or(0);
+    let writer = case.handwriting_profile.parse::<usize>().unwrap_or(0);
     let thickness = match writer % 4 {
         0 => 0.54,
         1 => 0.62,
@@ -1195,6 +1819,123 @@ fn draw_check(
     }
 }
 
+fn draw_prae2_completion_check(
+    layer: &PdfLayerReference,
+    x_pt: f64,
+    y_pt: f64,
+    case: &CaseRecord,
+    rng: &mut StdRng,
+) {
+    let (r, g, b) = pen_rgb(case);
+    layer.set_outline_color(Color::Rgb(Rgb::new(r, g, b, None)));
+
+    let writer = case.handwriting_profile.parse::<usize>().unwrap_or(0);
+    let thickness = match writer % 5 {
+        0 => 0.48,
+        1 => 0.54,
+        2 => 0.44,
+        3 => 0.50,
+        _ => 0.58,
+    } * case.stroke_style.stroke_width.clamp(0.78, 1.02);
+    layer.set_outline_thickness(thickness as f32);
+
+    let x = x_pt + rng.gen_range(-0.45..=0.45);
+    let y = y_pt + rng.gen_range(-0.40..=0.40);
+    let scale = rng.gen_range(0.98..=1.18);
+    let lift = rng.gen_range(-0.20..=0.16);
+    let lean = rng.gen_range(-0.20..=0.35);
+
+    let p0 = (x - 3.0 * scale, y + 0.9 * scale + lift);
+    let p1 = (x - 0.45 * scale, y + 3.4 * scale + lift);
+    let p2 = (x + 5.2 * scale + lean, y - 3.5 * scale + lift);
+
+    let p0a = (
+        p0.0 + rng.gen_range(-0.12..=0.10),
+        p0.1 + rng.gen_range(-0.08..=0.10),
+    );
+    let p1a = (
+        p1.0 + rng.gen_range(-0.10..=0.12),
+        p1.1 + rng.gen_range(-0.12..=0.12),
+    );
+    let p2a = (
+        p2.0 + rng.gen_range(-0.18..=0.16),
+        p2.1 + rng.gen_range(-0.16..=0.12),
+    );
+
+    let p0_mid = (
+        (p0a.0 + p1a.0) / 2.0 + rng.gen_range(-0.18..=0.16),
+        (p0a.1 + p1a.1) / 2.0 + rng.gen_range(-0.20..=0.16),
+    );
+    draw_polyline(layer, &[p0a, p0_mid, p1a], false);
+    layer.set_outline_thickness((thickness * rng.gen_range(0.98..=1.24)) as f32);
+    let p1_mid = (
+        p1a.0 + (p2a.0 - p1a.0) * rng.gen_range(0.42..=0.58) + rng.gen_range(-0.20..=0.18),
+        p1a.1 + (p2a.1 - p1a.1) * rng.gen_range(0.42..=0.58) + rng.gen_range(-0.16..=0.20),
+    );
+    draw_polyline(layer, &[p1a, p1_mid, p2a], false);
+
+    if rng.gen_bool(0.28) {
+        let tail = (
+            p2a.0 + rng.gen_range(0.35..=0.90),
+            p2a.1 + rng.gen_range(-0.16..=0.22),
+        );
+        layer.set_outline_thickness((thickness * rng.gen_range(0.55..=0.78)) as f32);
+        draw_polyline(layer, &[p2a, tail], false);
+    }
+
+    if rng.gen_bool(0.55) {
+        layer.set_outline_thickness((thickness * rng.gen_range(0.30..=0.48)).max(0.20) as f32);
+        let retrace_start = (
+            p1.0 + rng.gen_range(-0.18..=0.12),
+            p1.1 + rng.gen_range(-0.14..=0.10),
+        );
+        let retrace_end = (
+            p2.0 - rng.gen_range(0.45..=1.25),
+            p2.1 + rng.gen_range(-0.12..=0.18),
+        );
+        draw_polyline(layer, &[retrace_start, retrace_end], false);
+    }
+}
+
+fn draw_prae2_small_check(
+    layer: &PdfLayerReference,
+    x_pt: f64,
+    y_pt: f64,
+    case: &CaseRecord,
+    rng: &mut StdRng,
+) {
+    let (r, g, b) = pen_rgb(case);
+    layer.set_outline_color(Color::Rgb(Rgb::new(r, g, b, None)));
+
+    let writer = case.handwriting_profile.parse::<usize>().unwrap_or(0);
+    let thickness = match writer % 4 {
+        0 => 0.38,
+        1 => 0.44,
+        2 => 0.34,
+        _ => 0.40,
+    } * case.stroke_style.stroke_width.clamp(0.80, 1.05);
+    layer.set_outline_thickness(thickness as f32);
+
+    let x = x_pt + rng.gen_range(-0.28..=0.28);
+    let y = y_pt + rng.gen_range(-0.24..=0.24);
+    let scale = rng.gen_range(0.92..=1.10);
+    let lean = rng.gen_range(-0.10..=0.32);
+    let lift = rng.gen_range(-0.12..=0.14);
+
+    let p0 = (x - 2.7 * scale, y + 0.7 * scale + lift);
+    let p1 = (x - 0.5 * scale, y + 3.2 * scale + lift);
+    let p2 = (x + 5.3 * scale + lean, y - 3.2 * scale + lift);
+    let p0_mid = (
+        (p0.0 + p1.0) / 2.0 + rng.gen_range(-0.10..=0.10),
+        (p0.1 + p1.1) / 2.0 + rng.gen_range(-0.12..=0.12),
+    );
+    let p1_mid = (
+        (p1.0 + p2.0) / 2.0 + rng.gen_range(-0.12..=0.12),
+        (p1.1 + p2.1) / 2.0 + rng.gen_range(-0.12..=0.10),
+    );
+    draw_polyline(layer, &[p0, p0_mid, p1, p1_mid, p2], false);
+}
+
 fn draw_ellipse(
     layer: &PdfLayerReference,
     x_pt: f64,
@@ -1236,7 +1977,7 @@ fn draw_polyline(layer: &PdfLayerReference, points: &[(f64, f64)], closed: bool)
 }
 
 fn pen_rgb(case: &CaseRecord) -> (f32, f32, f32) {
-    let alpha = (case.stroke_style.opacity as f32 / 255.0).clamp(0.80, 0.95);
+    let alpha = (case.stroke_style.opacity as f32 / 255.0).clamp(0.72, 0.90);
     let base = if case.pen_color == "1" {
         (0.020_f32, 0.050_f32, 0.210_f32)
     } else {
@@ -1279,6 +2020,10 @@ fn questionnaire_response(case: &CaseRecord) -> Value {
         "page-1",
         vec![
             item_value("patient-id", &case.case_id, "string"),
+            item_value("patient-name", &case.patient_name, "string"),
+            item_value("patient-address", &case.patient_address, "string"),
+            item_value("patient-phone", &case.patient_phone, "string"),
+            item_value("referring-doctor", &case.referring_doctor, "string"),
             item_value("exam-date", &fhir_date(&case.exam_date), "date"),
             item_value("examiner", &case.examiner, "string"),
             item_value("op-date", &fhir_date(&case.op_date), "date"),
@@ -1450,7 +2195,10 @@ fn mds_page_response(mds: &MdsData) -> Value {
                     item_bool("questionnaire-patient", true),
                     item_bool("medication-yes", mds.medication_taken),
                     item_bool("clinical-off", mds.clinical_status_off),
-                    item_bool("clinical-on", !mds.clinical_status_off && mds.clinical_status_on),
+                    item_bool(
+                        "clinical-on",
+                        !mds.clinical_status_off && mds.clinical_status_on,
+                    ),
                     item_bool("levodopa-yes", mds.levodopa_taken),
                     item_bool("dyskinesia-no-a", !mds.dyskinesia_on_a),
                     item_bool("dyskinesia-no-b", !mds.dyskinesia_on_b),
@@ -1618,7 +2366,11 @@ fn target_from_case(case: &CaseRecord) -> String {
     }
 }
 
-fn write_quality_control_reports(cases: &[CaseRecord], out_dir: &Path) -> std::io::Result<()> {
+fn write_quality_control_reports(
+    cases: &[CaseRecord],
+    out_dir: &Path,
+    template_set: TemplateSet,
+) -> std::io::Result<()> {
     let mut errors = Vec::new();
     let warnings: Vec<String> = Vec::new();
     let mut seen_ids = HashSet::new();
@@ -1679,6 +2431,14 @@ fn write_quality_control_reports(cases: &[CaseRecord], out_dir: &Path) -> std::i
         "unique_case_ids": seen_ids.len(),
         "score_summary": score_summary(cases),
         "dbs_systems": dbs_system_counts(cases),
+        "template_set": template_set.as_str(),
+        "rendering_profile": {
+            "main_language": "Rust",
+            "template_strategy": "cleaned background plus generated answer overlay",
+            "handwriting_scope": "one handwriting profile per generated PDF packet",
+            "ink_variation": "case-level black or blue pen-like colour with controlled opacity",
+            "grid_strategy": "preserve the cleaned clinical template; do not redraw dense grids during answer rendering"
+        },
         "validator": "rust",
     });
 
@@ -2005,7 +2765,49 @@ fn generate_cases(count: usize) -> Vec<CaseRecord> {
         - days_from_civil(start.year, start.month, start.day);
     let systems = dbs_systems();
     let profiles = handwriting_profiles();
-    let examiners = ["M.K.", "A.S.", "J.H.", "L.B.", "T.W.", "N.R.", "C.M.", "S.K."];
+    let examiners = [
+        "M.K.", "A.S.", "J.H.", "L.B.", "T.W.", "N.R.", "C.M.", "S.K.",
+    ];
+    let first_names = [
+        "Anna", "Maria", "Karin", "Petra", "Sabine", "Thomas", "Michael", "Hans", "Peter", "Klaus",
+        "Monika", "Ursula", "Heike", "Ralf", "Jens", "Birgit",
+    ];
+    let last_names = [
+        "Meyer",
+        "Schneider",
+        "Fischer",
+        "Weber",
+        "Becker",
+        "Hoffmann",
+        "Wagner",
+        "Schulz",
+        "Koch",
+        "Bauer",
+        "Richter",
+        "Klein",
+    ];
+    let streets = [
+        "Martinistr.",
+        "Eppendorfer Weg",
+        "Hoheluftchaussee",
+        "Frickestr.",
+        "Hegestr.",
+        "Osterstr.",
+        "Kellinghusenstr.",
+        "Lokstedter Steindamm",
+    ];
+    let postal_codes = ["20249", "20251", "20253", "20255", "22529", "22301"];
+    let districts = [
+        "Eppendorf",
+        "Winterhude",
+        "Hoheluft",
+        "Lokstedt",
+        "Altona",
+        "Harvestehude",
+    ];
+    let doctor_last_names = [
+        "Meyer", "Schulz", "Becker", "Koch", "Hoffmann", "Wagner", "Fischer", "Brandt",
+    ];
 
     for index in 1..=count {
         let case_id = loop {
@@ -2034,6 +2836,27 @@ fn generate_cases(count: usize) -> Vec<CaseRecord> {
         let mattis_done = rng.gen_bool(0.78);
         let patient_questionnaires_done = rng.gen_bool(0.92);
         let examiner = examiners[(index - 1) % examiners.len()].to_string();
+        let patient_name = format!(
+            "{} {}",
+            choose(&mut rng, &first_names),
+            choose(&mut rng, &last_names)
+        );
+        let patient_address = format!(
+            "{} {} Hamburg {}",
+            choose(&mut rng, &streets),
+            rng.gen_range(1..=96),
+            choose(&mut rng, &postal_codes)
+        );
+        let patient_phone = format!(
+            "040 {} {}",
+            rng.gen_range(3000..=8999),
+            rng.gen_range(1000..=9999)
+        );
+        let referring_doctor = format!(
+            "Dr. {} {}",
+            choose(&mut rng, &doctor_last_names),
+            choose(&mut rng, &districts)
+        );
 
         let system = choose_weighted_system(&mut rng, &systems);
         let left_amplitude = round_one(rng.gen_range(system.amplitude_min..=system.amplitude_max));
@@ -2096,6 +2919,10 @@ fn generate_cases(count: usize) -> Vec<CaseRecord> {
         cases.push(CaseRecord {
             case_number: format!("{:03}", index),
             case_id,
+            patient_name,
+            patient_address,
+            patient_phone,
+            referring_doctor,
             exam_date: exam_date.format(),
             examiner,
             op_date: op_date.format(),
@@ -2443,7 +3270,7 @@ fn generate_stroke_style(rng: &mut StdRng, profile_index: usize) -> StrokeStyle 
         jitter: round_three(rng.gen_range(0.014..=0.034)),
         rotation_deg: round_three(rng.gen_range(-1.6..=1.6)),
         digit_spacing: round_three(rng.gen_range(0.015..=0.090)),
-        opacity: rng.gen_range(205..=242),
+        opacity: rng.gen_range(188..=228),
         // Graves-style sequence controls. Higher bias favors legibility,
         // while temperature broadens the sampled pen trajectory.
         sampling_temperature: round_three(rng.gen_range(0.82..=1.45)),

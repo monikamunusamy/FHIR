@@ -25,25 +25,31 @@ dataset_profiles/
 rendered_forms/
 outputs/
 meeting_outputs/
+tmp/
 docs/*.pdf
 docs/*.docx
+docs/*.tex
 docs/images/
+docs/build_*.py
+docs/*_rendered/
 templates/page_previews_filled/
 templates/*before*_cleanup.pdf
 
-# Local handwriting experiments / downloaded fonts
+# Local handwriting / mark experiments and downloaded fonts
 assets/handwriting/
+assets/o_marks/
+assets/x_marks/
+assets/preview.png
 
-# Generated rich documents can be rebuilt from Markdown / code
+# Generated rich documents and Overleaf drafts can be rebuilt locally
 *.pptx
 *.docx
+overleaf_thesis*/
+overleaf_thesis*.zip
+overleaf_thesis*.tex
 
 # Keep source/config/template assets tracked explicitly
 !assets/
-!assets/o_marks/
-!assets/o_marks/*.png
-!assets/x_marks/
-!assets/x_marks/*.png
 !docs/
 !docs/*.md
 !mapping/
@@ -52,3 +58,21 @@ assets/handwriting/
 !src/
 !templates/
 !tools/
+
+# Personal meeting/status notes kept local only
+docs/chris_direction_confirmation.md
+docs/current_thesis_status.md
+docs/final_vlm_tasks_completion_report.md
+docs/professor_corrections_action_plan.md
+docs/thesis_project_structure_with_work.md
+docs/thesis_rough_overview.md
+docs/tomorrow_meeting_oral_notes.md
+docs/vlm_baseline_meeting_update.md
+
+# Extra generated thesis support figures kept local unless explicitly selected
+figures/design_evolution.png
+figures/implementation_maturity_graph.png
+figures/method_traceability_chain.png
+figures/prae2_template_variant_page1.png
+figures/prae2_template_variant_page5.png
+figures/reference_support_map.png

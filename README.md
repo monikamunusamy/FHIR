@@ -60,49 +60,50 @@ Benchmark against FHIR QuestionnaireResponse
 
 ```text
 FHIR/
-├── src/
-│   ├── main.rs
-│   └── bin/
-│       ├── generate_id_date_batch_rust.rs
-│       ├── run_vlm_extraction_rust.rs
-│       ├── benchmark_extraction_rust.rs
-│       ├── clean_page_templates_rust.rs
-│       ├── validate_mapping_coverage.rs
-│       └── validate_questionnaire_response_schema.rs
+├── src/bin/
+│   ├── generate_id_date_batch_rust.rs        # synthetic cases, PDFs, FHIR, QC reports
+│   ├── prepare_prae2_templates_rust.rs       # prepares the second Prae-OP template variant
+│   ├── run_vlm_extraction_rust.rs            # field crops and local Ollama/VLM extraction
+│   ├── benchmark_extraction_rust.rs          # compares predictions against FHIR truth
+│   ├── validate_mapping_coverage.rs          # checks mapping/linkId coverage
+│   └── validate_questionnaire_response_schema.rs
 │
 ├── mapping/
-│   └── pdf_fhir_mapping.json
+│   └── pdf_fhir_mapping.json                 # FHIR linkIds, case paths, PDF coordinates
 │
 ├── prompts/
-│   ├── vlm_field_prompts.json
+│   ├── vlm_field_prompts.json                # field-specific VLM extraction prompts
 │   └── vlm_model_candidates.json
 │
 ├── questionnaires/
-│   ├── clinical_packet_questionnaire.json
-│   ├── mds_updrs_questionnaire.json
-│   ├── fog_questionnaire.json
-│   └── selected_forms_mapping.json
+│   └── *.json                                # selected FHIR questionnaire definitions
 │
 ├── templates/
-│   ├── fog_blank.pdf
-│   ├── page_previews/
-│   └── page_previews_cleaned/
+│   ├── fog_blank.pdf                         # source form/template material
+│   ├── page_previews/                        # primary form page previews
+│   ├── page_previews_cleaned/                # cleaned primary form pages
+│   └── prae2_page_previews/                  # second Prae-OP form variant pages
 │
 ├── tools/
 │   └── mapping_editor/
-│       ├── index.html
+│       ├── index.html                        # browser-based mapping editor
 │       ├── app.js
 │       └── styles.css
 │
 ├── docs/
-│   └── project notes and thesis planning documents
+│   └── technical thesis documentation only
+│
+├── figures/
+│   └── selected thesis/README figures only
 │
 ├── Cargo.toml
 ├── Cargo.lock
 └── README.md
 ```
 
-Generated outputs such as PDFs, rendered images, extraction results, benchmark runs, and local meeting materials are intentionally excluded from Git. They are recreated by running the commands below.
+Generated outputs such as full PDF batches, rendered images, extraction results, benchmark runs, Overleaf drafts, weekly presentation notes, and local meeting materials are intentionally excluded from GitHub. They can be recreated locally by running the commands below.
+
+The clean GitHub repository should contain the reproducible thesis pipeline: Rust source code, mappings, prompts, questionnaire definitions, templates, the mapping editor, selected figures, and technical documentation. It should not contain large generated runs or personal/weekly working notes.
 
 ## Main Rust Binaries
 
