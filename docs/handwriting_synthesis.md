@@ -15,10 +15,10 @@ contains:
 - baseline drift
 - slant, scale, spacing, opacity, and stroke width
 
-Python applies that style consistently while rendering the case. Numeric
-scores are drawn as sampled pen trajectories. Longer text uses the selected
-handwriting font as a glyph scaffold, then receives character-level variation
-and correlated word-level baseline drift.
+The Rust renderer applies that style consistently while rendering the case.
+Numeric scores are drawn as sampled pen trajectories. Longer text uses the
+selected handwriting font as a glyph scaffold, then receives character-level
+variation and correlated word-level baseline drift.
 
 Check marks are sampled pen trajectories rather than a fixed symbol. Each
 writer profile keeps a recognizable check-mark habit, while curvature,

@@ -28,7 +28,7 @@ Large generated runs, weekly meeting notes, temporary Overleaf drafts, presentat
 | `tmp/` | Temporary preview and debugging files. |
 | `target/`, `target 2/` | Rust build artifacts. |
 | `overleaf_thesis*/`, `overleaf_thesis*.zip`, `overleaf_thesis*.tex` | Local thesis drafts and export packages. |
-| `docs/build_*.py`, `docs/*_rendered/` | Temporary document-building scripts and rendered document previews. |
+| `docs/*_rendered/` | Temporary rendered document previews. |
 | `assets/handwriting/`, `assets/o_marks/`, `assets/x_marks/` | Local handwriting/font experiments and old mark assets that are not required by the current Rust pipeline. |
 | `*.pptx`, `*.docx` | Generated presentation and document exports. |
 

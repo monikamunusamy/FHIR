@@ -1,0 +1,6 @@
+# Treat document and image assets as binary; preserve PDF byte offsets.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.zip binary

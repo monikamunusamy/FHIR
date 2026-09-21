@@ -1,0 +1,1169 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{pdflscape}
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
+\definecolor{codegray}{RGB}{245,245,245}
+\definecolor{inkblue}{RGB}{31,57,105}
+\lstset{basicstyle=\ttfamily\small, breaklines=true, backgroundcolor=\color{codegray}, frame=single, columns=fullflexible}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\onehalfspacing
+\emergencystretch=3em
+\sloppy
+
+\graphicspath{{figures/}}
+\input{thesisfig}
+\title{Generation of Realistic Medical Forms with Structured HL7 FHIR Ground Truth}
+\author{Monika Munusamy\\MSc Cognitive Science\\Institute of Cognitive Science\\Osnabr\"uck University, Germany\\[1.0cm]Supervisors: Prof. Ulf Krummack\\Prof. Dr. med. Frank \"Uckert\\[0.5cm]Repository: \url{https://github.com/monikamunusamy/FHIR}}
+\date{Submission Date: September 2026}
+\begin{document}
+\hypersetup{pageanchor=false}
+\maketitle
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\begingroup
+\small
+\begin{singlespace}
+Clinical assessment forms are still widely used in neurological research, but scanned paper forms are difficult to use for automatic document understanding. The information is visually structured through lines, tables, checkboxes, score fields, and handwritten entries, while software systems require explicit field identities and exact answer values. Real clinical documents are also difficult to share because they may contain sensitive patient information. This creates a gap for evaluating OCR and visual-language-model systems: realistic document images are needed, but reliable ground truth is also required.
+
+This thesis develops a reproducible Rust-based pipeline for generating realistic synthetic Parkinson-related clinical form packets with structured HL7 FHIR ground truth. The main output consists of 100 synthetic cases for a primary five-page clinical packet. For each case, the system creates a PDF form packet, a matching FHIR QuestionnaireResponse, a manifest entry, and validation reports. The selected pages cover patient and medication information, stimulation parameters, clinical score summaries, MDS-UPDRS Part IV fields, and Freezing-of-Gait score entries. Numeric score fields are generated as clinical values, while completion fields and checkbox areas are represented separately using human-style ticks.
+
+The thesis also includes a second Prae-OP clinical form variant with a different layout and different answer positions. This second template is important because it tests whether the method can be transferred beyond one carefully tuned form packet. It shows that the pipeline is not only a visual PDF generator, but a reusable architecture for linking synthetic case data, FHIR ground truth, visual placement, and field-level evaluation.
+
+The central technical contribution is the FHIR-to-PDF mapping layer. Each mapping entry connects a clinical field to a FHIR linkId, a generated source value, a renderer key, a page number, PDF coordinates, and a value type. The same mapping is used for rendering, visual inspection in a browser-based editor, cropping answer regions, and benchmarking model predictions. As a result, every visible value on the generated form can be traced back to a structured FHIR answer.
+
+The final pipeline combines synthetic case generation, template-preserving PDF rendering, case-level handwriting profiles, black and blue pen-like ink variation, quality-control checks, mapping validation, local visual-language-model extraction through Ollama, and comparison against FHIR QuestionnaireResponse answers. The work follows the proposed thesis direction: selected questionnaire-like clinical pages are represented in FHIR, artificial response labels and paper versions are generated with a Rust tool, visual realism is improved through handwriting, ticks, corrections, and controlled distortions, and the resulting forms can be used for extraction benchmarking. Handwriting realism is therefore one important part of the benchmark, but it is connected to the larger goal of creating measurable synthetic clinical documents for document-understanding evaluation.
+\end{singlespace}
+\endgroup
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+I would like to thank my supervisors and collaborators for their guidance, feedback, and clinical context during the development of this thesis prototype. Their questions helped move the work from visual form generation toward a measurable FHIR-connected evaluation pipeline.
+\chapter*{Use of AI-Assisted Tools}
+\addcontentsline{toc}{chapter}{Use of AI-Assisted Tools}
+OpenAI ChatGPT and Codex were used to assist with the preparation of selected thesis figures, including schematic diagrams and the arrangement of excerpts from existing project outputs.
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+\chapter{Introduction and Background}
+\noindent
+Paper-based clinical assessment forms are designed for human readers. A clinician can usually understand the structure of a form immediately: labels describe the expected information, lines indicate where values should be written, table columns separate clinical states, and score fields define where numeric results belong. For software, however, the same scanned page is only an image. The model must recover both the visible text and the clinical meaning of each field.
+
+This distinction is the starting point of the thesis. A document-understanding system cannot be evaluated only by asking whether it reads some text from a page. It must be tested against known answers for specific clinical fields. In real clinical research, this is difficult because patient documents cannot normally be shared freely and because manual annotation of scanned forms is slow. A useful benchmark therefore needs two things at the same time: documents that visually resemble clinical forms and structured ground truth that identifies the correct answer for each field.
+
+The thesis addresses this problem by generating both representations from one synthetic case record. The record defines identifiers, dates, medication values, stimulation values, questionnaire scores, and visual style settings. From this single source, the implementation produces a filled PDF and a corresponding FHIR QuestionnaireResponse. A mapping file then connects the structured answer to its visual location on the page. This makes the document measurable: the same field can be rendered, cropped, extracted by a local visual-language model, and compared against the FHIR answer.
+
+Two Parkinson-related form families are used. The primary five-page packet is generated for 100 synthetic cases and forms the main dataset of the thesis. It covers different field types, including date lines, medication times, stimulation settings, score summaries, MDS-UPDRS Part IV values, Freezing-of-Gait entries, and completion ticks. A second Prae-OP form variant is added to examine whether the same architecture can be reused for a different clinical layout. This keeps the project focused while still testing more than one template.
+
+The chapter introduces the motivation for this work, defines the problem, presents the research questions, summarizes the main contributions, and reviews the background needed to understand the method. The later chapters then describe the data, implementation, evaluation, results, limitations, and future work.
+
+\section{Motivation}
+Clinical research depends on forms that capture assessments, medication status, stimulation settings, motor scores, and patient-related questionnaire summaries. These forms are compact and familiar to clinicians, but they are difficult for automated systems because the meaning of the data is carried by the visual layout. After scanning, the line, table, and checkbox structure is no longer available as explicit data.
+
+The motivation also comes from how printed clinical forms are filled in practice. A form may look simple to a clinician, but the completed page often contains human variation: handwriting may be hard to read, values may sit slightly above or below the printed line, a number may be corrected by crossing it out, a tick may be drawn differently from page to page, and some fields may be left blank. These are normal document-level problems in paper workflows, but they become important obstacles for OCR and visual-language-model extraction.
+
+The motivation of this thesis is to create a benchmark environment in which visual realism and structured correctness are available together. The generated documents should preserve important visual properties of clinical paperwork, such as table layouts, handwritten-style values, completion ticks, pen-like ink, and slight placement variation. At the same time, every generated value should remain traceable to a machine-readable answer key.
+
+This is especially relevant for Parkinson-related assessment forms because they contain a mixture of field types. Some fields are simple, such as IDs, dates, and medication times. Others are more difficult, such as dense score tables, stimulation parameters, repeated units, completion ticks, and calculated totals. A model may perform well on a clear date field but fail on a dense table cell. A useful benchmark must therefore include both easy and difficult regions.
+
+The project is also motivated by reproducibility. A manually prepared example can demonstrate an idea, but it cannot support systematic evaluation. The implemented pipeline therefore generates a 100-case dataset, stores exact FHIR ground truth, records mapping metadata, and produces validation artifacts. This makes it possible to rerun the same experiment after changing the handwriting style, field placement, prompt wording, or extraction model.
+
+Finally, the work has a software-engineering motivation. The goal is not only to create visually convincing PDF examples. The goal is to build a connected system in which case generation, FHIR response writing, PDF rendering, mapping, VLM extraction, and benchmarking each have a clear role. This structure makes the work explainable, inspectable, and extensible to additional clinical form variants.
+
+
+\topic{Problem Statement}
+The main problem is the absence of shareable, labelled scanned clinical forms. A model can be tested on an image only if the correct answer is known. Real clinical forms often cannot be released, and even when they are available internally, the ground truth must be created manually. This thesis therefore treats generation and evaluation as one connected pipeline.
+
+The practical difficulty is not only privacy. Real completed forms contain human filling behaviour that is hard to model with clean digital examples. Doctors and study staff may write quickly during an examination, correct an entry, overwrite a previous value, mark a checkbox with an unusual tick, or forget a field. These behaviours are clinically ordinary, but they create ambiguity for automated extraction. The thesis therefore needs a dataset that can represent valid clinical values and realistic visual disturbances while still keeping an exact answer key.
+
+The generated form must satisfy three requirements. First, the clinical values must be plausible and internally consistent. Second, the same values must be written into FHIR QuestionnaireResponse resources. Third, the renderer must place each value in a realistic location on the form without destroying the template lines or table grid. The current implementation generates 100 cases and uses numeric score entries where questionnaires require scores.
+
+A second problem is that visual realism alone can conflict with extraction performance. Handwritten values, weak ink, scan noise, and imperfect alignment make the form look more natural, but they can also make OCR or VLM extraction harder. The system therefore needs controlled realism rather than uncontrolled degradation. The generator should allow comparison between visual conditions, for example cleaner output versus more handwriting-like output, while keeping the same structured ground truth.
+
+A third problem is maintainability. Clinical forms contain many small answer regions. If all coordinates are hard-coded directly inside rendering functions, it becomes difficult to explain, validate, or adjust the system. This is why the project introduces a separate mapping file and mapping editor. The mapping layer makes each field explicit and connects the clinical field name, FHIR linkId, source value path, renderer key, and PDF coordinates.
+
+The problem is therefore not only a data-generation problem. It is a synchronization problem across several representations of the same case. The generated case record, the FHIR QuestionnaireResponse, the visual PDF, the mapping metadata, the image crop, and the model prediction must all refer to the same clinical field. If any one of these layers becomes disconnected, the benchmark result becomes unreliable. For example, a visually correct date is not useful for evaluation if the date is missing from FHIR, and a correct FHIR answer is not useful for extraction if the mapping crop points to the wrong place on the page.
+
+The second template family added during the project made this problem more visible. The first selected packet could be tuned page by page, but the additional Prae-OP packet used a different layout and different answer positions. This showed that the method must not depend only on one fixed set of coordinates. The system needs a repeatable way to add a new form variant, define its fields, connect them to FHIR, and inspect whether the visual output remains readable.
+
+
+\section{Research Questions}
+The work is guided by four research questions. RQ1 asks how synthetic clinical case values can be represented in a structured FHIR QuestionnaireResponse while also being rendered into a scanned form image. RQ2 asks how a mapping layer can connect FHIR fields to visual PDF coordinates. RQ3 asks how realistic handwritten-style values and ticks can be generated without losing alignment and readability. RQ4 asks whether local visual-language models can extract the rendered values and recover the FHIR ground truth.
+
+These questions keep the thesis focused on software engineering and evaluation. The goal is not to create fake clinical records for clinical use. The goal is to create synthetic research data with known answer keys for testing document-understanding methods.
+
+RQ1 is answered by generating each case once and then using the same case record to create both the PDF and the FHIR QuestionnaireResponse. RQ2 is answered by the JSON mapping layer and local mapping editor. RQ3 is addressed by the rendering layer, which uses case-level handwriting profiles, ink variation, controlled jitter, line-safe placement, and human-style tick strokes. RQ4 is addressed by the VLM extraction and benchmark tools, which crop mapped fields, send them to local models, and compare predictions against FHIR.
+
+These questions also define the boundary of the thesis. The work does not attempt to diagnose Parkinson disease or replace clinical documentation. It focuses on dataset generation, structured ground truth, visual rendering, and measurable extraction evaluation.
+
+The research questions are intentionally ordered according to the implemented workflow. The first question concerns the creation of structured case data. The second concerns the mapping between structured meaning and page position. The third concerns the visual realism of the rendered document. The fourth concerns the ability to evaluate extraction performance. This order prevents the thesis from becoming only a visual design task or only a FHIR modelling task. The contribution depends on the complete chain.
+
+
+\topic{Main Contributions}
+The main contribution of this thesis is a reproducible benchmark pipeline that connects synthetic clinical form generation with structured HL7 FHIR ground truth and model-based extraction evaluation. The work does not only create filled PDF examples. It creates paired visual and structured data: each generated case is rendered as a clinical-looking form packet and stored at the same time as a FHIR QuestionnaireResponse that can be used as the answer key.
+
+This contribution is important because it turns synthetic form generation into a measurable document-understanding task. A visual-language model can be evaluated field by field because the system knows which value was generated, where it was placed on the PDF, how it is represented in FHIR, and how the extracted prediction should be compared. The pipeline therefore links four layers that are often treated separately: synthetic case data, clinical form appearance, FHIR-based ground truth, and extraction benchmarking.
+
+The implementation provides two form families. The primary dataset contains 100 synthetic cases for a five-page Parkinson-related form packet. In addition, a second Prae-OP form variant was implemented to test whether the method can be transferred to a different clinical layout. This second template is relevant because it exposes layout problems that are not visible when only one form is optimized.
+
+Visual realism is treated as a main part of the contribution because the generated benchmark is meant to resemble paper-based clinical material, not clean digital forms. The 100 cases therefore include case-level handwriting and ink variation. Each individual PDF packet keeps one consistent handwriting style, while the dataset as a whole varies writer profile, pen colour, opacity, size, slant, and small baseline shifts. This makes the generated answer layer look more like forms completed by different people while still keeping the values readable and connected to FHIR ground truth.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Summary of the implemented thesis contributions.}
+\label{tab:contributions}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.26\textwidth}Y}
+\toprule
+Contribution & Implemented result \\
+\midrule
+Synthetic clinical cases & A 100-case dataset for the primary form packet, including identifiers, dates, medication fields, stimulation parameters, questionnaire summaries, MDS-UPDRS values, and Freezing-of-Gait score data. \\
+FHIR answer layer & One FHIR QuestionnaireResponse per generated case, using linkId-based answer items as structured ground truth for validation and benchmarking. \\
+Template-based rendering & Clinical PDF packets generated from scanned or cleaned templates while preserving form grids, answer lines, score tables, completion boxes, and visual readability. \\
+Handwriting realism & Case-level handwriting profiles, pen-like black and blue ink, opacity variation, size variation, slant, baseline movement, and human-style ticks are used so the 100 generated cases do not appear to come from one repeated artificial writing style. \\
+Transfer to another form & An additional Prae-OP template variant implemented to test whether the same generation and mapping concepts can be reused on a different clinical layout. \\
+Mapping and editor & A FHIR-to-PDF mapping file and browser editor connecting clinical field meaning, generated data paths, renderer keys, page coordinates, and value types. \\
+Evaluation workflow & Local VLM extraction through Ollama, field-level image cropping, prompt-based prediction, normalization, and comparison against FHIR ground truth. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The practical engineering contribution lies in making these layers reproducible and inspectable. The implementation was moved toward a Rust-centered workflow so that generation, rendering, validation, extraction orchestration, and benchmarking can be rerun as command-line steps. The renderer was refined to keep the printed form structure stable while adding handwriting-like values, writer-level variation, pen-colour variation, and human-style completion ticks. The mapping editor was added because coordinate errors are difficult to diagnose from source code alone and because field placement must remain explainable during evaluation.
+
+Taken together, these components define the thesis contribution: a reusable software architecture for creating synthetic clinical form benchmarks where each visual field is connected to a structured FHIR answer and can be evaluated quantitatively.
+
+The contribution can also be read directly against the proposed work plan. First, the thesis selects a focused set of questionnaire-like Parkinson-related form pages and represents their answers as FHIR QuestionnaireResponse resources. Second, it implements a Rust tool that generates artificial response labels and renders paper-like PDF versions, including handwriting, completion ticks, visual corrections, and controlled distortions. Third, it adds local VLM extraction and benchmarking so that different prompts, visual conditions, and model architectures can be evaluated against the same FHIR answer key. The comparison with and without artificial visual variation is supported by the pipeline design and remains the central direction for the final evaluation.
+
+\topic{Thesis Structure}
+The thesis is organized according to the final research workflow. Chapter 2 describes the method, including the selected clinical form data, the Rust implementation, the FHIR-based ground-truth layer, the PDF rendering process, the mapping design, and the evaluation setup. Chapter 3 presents the implemented results, including the generated synthetic form packets, validation outputs, visual-quality improvements, and the initial VLM-based extraction experiments.
+
+Chapter 4 discusses the meaning of the results, the limits of synthetic form realism, the role of FHIR and mapping in evaluation, and the risks that remain before applying the approach to real clinical documents. Chapter 5 summarizes the contribution and outlines the next steps for larger-scale benchmarking and future extension to additional clinical forms.
+
+\topic{Design Evolution}
+The project developed in several stages. At the beginning, the main focus was visual generation: producing PDF forms that resembled the original scanned clinical material. This first stage was useful for identifying practical rendering problems such as line alignment, font size, grid preservation, handwriting appearance, and tick placement.
+
+However, visual similarity alone was not enough for a thesis contribution. A realistic-looking form cannot be evaluated automatically unless the correct answers are also known. For this reason, the system was extended from a visual generator into a benchmark pipeline. Each synthetic case is now represented twice: visually as a PDF form and structurally as a FHIR QuestionnaireResponse.
+
+This change also introduced the mapping layer. The mapping connects each clinical field to its FHIR linkId, generated value path, renderer key, and PDF coordinates. As a result, the same field can be generated, rendered, cropped, extracted, and benchmarked in a traceable way.
+
+The final implementation therefore moved beyond form appearance. It became a reproducible Rust-based workflow for creating synthetic clinical documents with structured answer keys and measurable extraction results.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.92\textwidth]{design_evolution.png}
+\caption{Design evolution from visual PDF generation toward a FHIR-connected benchmark pipeline.}
+\end{figure}
+
+
+\section{Background and Related Work}
+\noindent
+The background is organized around the components that later appear in the implementation. FHIR explains the structured ground-truth layer. Parkinson-related assessment forms explain the document content. Document understanding and VLM research explain the extraction task. Synthetic data and handwriting realism explain why generated documents need both measurable labels and visual variation. The related work is therefore not presented as isolated topics, but as the foundation for the complete pipeline.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.92\textwidth]{reference_support_map.png}
+\caption{Relationship between the thesis components and the supporting research areas.}
+\end{figure}
+
+\topic{HL7 FHIR as Structured Ground Truth}
+HL7 FHIR provides a standard way to represent healthcare information \cite{hl7fhir}. In this thesis, FHIR is not used to draw the PDF. Instead, it stores the structured answer key behind each generated document. The Questionnaire and QuestionnaireResponse resources are suitable because the selected clinical forms are questionnaire-like: they contain fields, answers, scores, checkboxes, and repeated groups \cite{hl7questionnaire}.
+
+Each answer can be addressed by a linkId. This allows the same clinical field to be tracked across generation, rendering, extraction, and benchmarking. For example, the page-1 patient ID is represented visually on the PDF and structurally in the FHIR JSON. The benchmark can therefore compare a model prediction against a precise FHIR answer.
+
+This use of FHIR is different from a normal clinical-data-entry application. In a hospital information system, FHIR might be used to exchange real patient data between systems. In this thesis, FHIR is used as a synthetic ground-truth structure. The generated values are not clinical patient records; they are controlled research values used to test whether a document-understanding pipeline can read form images and recover the intended answers.
+
+Alternatives would include a custom JSON schema, a relational table, or a flat CSV answer key. These alternatives are simpler to implement, but they do not carry the same healthcare interoperability meaning. FHIR is more verbose, but its linkId-based structure gives every form field a stable clinical identity. That is useful for a benchmark because the same field can be followed from generation to visual rendering, from visual rendering to extraction, and from extraction back to structured evaluation.
+
+
+\topic{Questionnaire and QuestionnaireResponse}
+A FHIR Questionnaire defines the expected questions or fields. A QuestionnaireResponse stores one completed response to that questionnaire. In the project, each synthetic case receives a QuestionnaireResponse containing nested answer items. The nested structure mirrors clinical form sections such as page 1 identity fields, stimulation settings, summary scores, MDS-UPDRS Part IV, and FOG score fields.
+
+This design makes validation possible. The project checks whether generated response paths match the expected questionnaire paths and whether all relevant mapped fields have corresponding structured answers.
+
+The important concept is that the form is represented twice: once as a human-readable page and once as a structured response. The visual version is needed for OCR and VLM extraction experiments. The FHIR version is needed as the answer key. The mapping layer then connects these two representations. This design turns a static PDF into a benchmark item.
+
+The use of QuestionnaireResponse also makes the project different from a normal OCR demonstration. A raw OCR pipeline may return text strings, but it often does not know which clinical field each string belongs to. In contrast, a FHIR-based response already separates answers by clinical field. The extraction benchmark can therefore evaluate whether the model recovered the correct answer for a specific field, not only whether it found text somewhere on the page.
+
+
+\topic{Clinical Form Types}
+The selected pages represent a practical subset of Parkinson-related clinical assessment material. The primary form packet contains five selected pages. Page 1 contains patient, date, medication, and contents information. Page 2 summarizes stimulation parameters and clinical score totals. Page 3 contains a larger score overview. Page 4 contains MDS-UPDRS Part IV entries and supporting hour or percentage values. Page 5 contains the Freezing-of-Gait score table. The MDS-UPDRS is a widely used Parkinson assessment instrument \cite{goetz_mdsupdrs}, and freezing-of-gait assessment is clinically relevant because gait freezing is a disabling symptom in Parkinson disease \cite{fog_giladi}.
+
+In addition to this primary five-page packet, a second Prae-OP clinical form variant is included. This second form has a different page layout and different answer positions. It is used to show that the pipeline is not limited to one fixed PDF template. The same core idea can be reused: generate synthetic case values, store them as FHIR QuestionnaireResponse data, map the clinical fields to PDF coordinates, render the values into the form, and prepare the output for extraction evaluation.
+
+The current thesis version keeps the primary five-page packet as the main experimental scope, while the second Prae-OP form is treated as an additional template variant. This is large enough to show multiple field types while still remaining manageable for coordinate mapping and evaluation.
+
+The selected pages were also useful from an engineering perspective. Page 1 allowed careful work on dates, times, line placement, and completion ticks. Page 2 and page 3 introduced dense table layouts. Page 4 required internally consistent score totals and supporting duration fields. Page 5 required numeric score entries and calculated totals. The second Prae-OP form added a transfer challenge because its layout differs from the first packet and therefore required new placement and mapping decisions.
+
+The selected instruments also connect the implementation to established Parkinson-related assessment practice. MDS-UPDRS is based on the earlier UPDRS structure and later revision work \cite{fahn_updrs,goetz_mdsupdrs}. The Freezing-of-Gait Questionnaire is connected to established FOG assessment research \cite{fog_giladi}. Other summary fields in the selected forms refer to commonly used scales or questionnaire concepts such as MoCA, Berg Balance, PDQ-39, LARS, MFIS, and PDSS \cite{moca,berg_balance,pdq39,lars,mfis,pdss}. The thesis does not validate these instruments clinically, but it uses their form structure as realistic document content for extraction evaluation.
+
+Clinical diagnostic criteria provide disease-level context \cite{parkinson_forms}, while the MDS-UPDRS defines assessment content \cite{mdsupdrs}. This benchmark evaluates reading of assessment fields; it does not implement clinical diagnosis.
+
+\topic{Document Realism}
+Realism is important because the benchmark should not only test clean digital text. Clinical scanned forms include imperfect alignment, varying ink, handwritten values, ticks, page noise, and table lines. In this thesis, handwriting is not a decorative detail; it is one of the main mechanisms used to make the synthetic forms resemble real paper-based clinical material.
+
+Across the 100 generated cases, the answer layer is varied so that the dataset does not look like one form copied many times. Each individual PDF packet uses one consistent handwriting profile, because a real completed form packet would usually not switch between many unrelated writing styles. Across different cases, however, the renderer varies writer profile, pen colour, opacity, size, slant, rotation, and small baseline offsets. This creates the impression of different human writers while preserving a controlled benchmark structure.
+
+Previous work and demonstrations on handwriting generation show that generated handwriting can look convincing only when variation is introduced at multiple levels, including letter shape, spacing, baseline, and stroke appearance \cite{graves_handwriting,distill_handwriting}. In this project, the final implementation does not depend on a large neural handwriting generator. Instead, it uses practical visual controls: font profile selection, line-safe positioning, small rotation or jitter, opacity variation, pen-colour variation, and case-level style consistency.
+
+This decision was made for thesis practicality. A complex handwriting model could become a separate research project, while the main goal here is to build a full FHIR-connected document benchmark. Therefore, the project treats handwriting realism as one controlled part of the renderer rather than the entire thesis contribution.
+
+Document realism is also related to document augmentation work. Tools such as Augraphy show that scan effects, noise, ink variation, blur, and geometric distortions can be used to create more realistic document images \cite{augraphy}. The current implementation follows the same idea at a controlled level: it adds visual variation only where it supports the benchmark, while avoiding changes that would damage the clinical grid or make the ground truth ambiguous. This balance is important: the forms should look handwritten and clinically plausible, but the generated values must still remain readable, correctly placed, and measurable against FHIR.
+
+
+Neural handwriting approaches offer a complementary route to visual variation. GANwriting conditions generated word images on content and style \cite{ganwriting}, while ScrabbleGAN generates variable-length handwritten text \cite{scrabblegan}. Synthetic text placement has also been studied for scene-text localisation \cite{synthtext}. These studies motivate controlled visual diversity, although their image domains and generators differ from the font-based clinical-form renderer used here.
+
+\topic{Visual-Language Models}
+Visual-language models are relevant to this thesis because the generated forms are not evaluated as plain text files, but as page images. A model must look at the document, identify the requested answer region, read the visible value, and return it in a usable format. Recent multimodal work has shown that visual question answering and document-image understanding can be approached with models that combine image and language input \cite{llava,docvqa}.
+
+This development builds on a longer document-understanding history. Classical OCR systems such as Tesseract focus on recognizing text from images \cite{tesseract}. Layout-aware models such as LayoutLM and LayoutLMv2 add document structure by combining text, image, and spatial information \cite{layoutlm,layoutlmv2}. Donut studies OCR-free document understanding \cite{donut}, while TrOCR applies transformer-based sequence modelling to text recognition \cite{trocr}. Together, these approaches show why clinical forms are difficult: the task is not only to read characters, but also to understand where a value belongs in a page layout.
+
+The implemented evaluation uses this idea in a controlled way. Instead of asking a VLM to interpret an entire clinical page at once, the mapping layer provides the field coordinates. The extractor crops the relevant answer region and sends only that crop to the model with a field-specific prompt. This design reduces visual ambiguity and makes each prediction directly connected to one clinical field.
+
+Local execution through Ollama is used because clinical document workflows should avoid unnecessary transfer of document images to external services \cite{ollama}. Although the forms generated in this thesis are synthetic, the same evaluation design is intended for privacy-aware research settings. Running models locally also improves reproducibility: the model name, crop, prompt, prediction, and ground-truth answer can be stored together.
+
+The thesis uses local VLMs as an evaluation mechanism, not as a final claim that one model is universally better than another. Models such as Gemma and Qwen-VL-style systems are relevant examples of current open multimodal capabilities \cite{gemma3,qwenvl}. However, a fair comparison needs matched cases, matched fields, identical prompts, and the same normalization rules. For this reason, small model runs are treated as feasibility evidence, while larger matched comparisons remain part of the planned evaluation work.
+
+The underlying model background includes attention-based sequence modelling \cite{transformer}, image-patch transformers \cite{vit}, and image--text representation learning \cite{clip}. BLIP-2 connects frozen image encoders and language models \cite{blip2}, while Flamingo studies few-shot visual-language learning \cite{flamingo}. These are architectural precedents rather than models evaluated in the current thesis.
+
+Document-specific work provides further comparison points. LayoutLMv3 uses unified text and image masking \cite{layoutlmv3}; DocFormer combines text, visual, and spatial information \cite{docformer}; and Pix2Struct uses screenshot parsing for pretraining \cite{pix2struct}. FUNSD targets noisy scanned forms \cite{funsd}, XFUND extends form understanding to multilingual documents \cite{xfund}, and OCRBench evaluates several text-reading capabilities of multimodal models \cite{ocrbench}. They help distinguish general document understanding from the present task of recovering a known field from a mapped crop.
+
+The original Gemma report describes the earlier language-model family \cite{gemma}; Gemma 3 supplies the relevant multimodal model context \cite{gemma3}. Qwen2-VL and Qwen2.5-VL document subsequent developments in image resolution handling and visual document processing \cite{qwen2vl,qwen25vl}. Family-level reports do not replace recording the exact local model version used in an experiment.
+
+\topic{Related Research Context}
+The thesis sits at the intersection of three research directions. The first is healthcare data standardization, where HL7 FHIR provides a machine-readable way to represent clinical information \cite{hl7fhir}. The second is document-image understanding, where models are evaluated on their ability to read information from scanned or photographed documents \cite{docvqa,llava}. The third is synthetic data generation, which is especially important when real data is sensitive, difficult to share, or expensive to annotate.
+
+These areas meet naturally in clinical form processing. A scanned form has the visual complexity of a document image, the semantic structure of a questionnaire, and the privacy constraints of healthcare data. Real patient forms may be available inside a clinic, but they are rarely suitable as open benchmark material. Even anonymized clinical text and documents can still carry disclosure risks or lose important context during de-identification \cite{clinical_nlp_privacy}. Synthetic healthcare data and synthetic electronic health record generation have therefore been studied as ways to support development and evaluation without depending directly on real patient records \cite{synthetic_ehr,ehr_gans}.
+
+The project also follows an older practical lesson from form-analysis systems: forms are easier to evaluate when their layout is represented explicitly. Requirements-driven systems such as smartFIX show that document analysis often depends on field localization and domain-specific assumptions \cite{ocr_medical_forms}. The mapping layer in this thesis applies the same principle to a modern VLM setting. The form layout is not left implicit inside a PDF image; it is stored as metadata that identifies where each clinical answer appears.
+
+The implemented pipeline therefore connects the research areas as a closed loop. Synthetic generation creates the case values, FHIR stores the answer structure, the renderer creates the page image, the mapping file identifies answer positions, and the VLM benchmark tests whether those answers can be recovered from the image. This loop is the key distinction from isolated demonstrations that only generate data or only run extraction. Here, generation and evaluation are designed together.
+
+This controlled setup cannot replace evaluation on real clinical documents, but it gives a practical development environment before such data can be used. The same generated field can be tested under different visual conditions, for example cleaner text, handwritten-style values, black or blue ink, or stronger scan-like noise. Because the FHIR answer remains unchanged, the effect of the visual condition can be measured instead of judged only by appearance.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Research areas connected by the implemented thesis pipeline.}
+\label{tab:related_context}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.26\textwidth}Y}
+\toprule
+Research area & How it appears in this thesis \\
+\midrule
+FHIR and healthcare interoperability & QuestionnaireResponse is used as structured ground truth for each generated form. \\
+Clinical assessment forms & The selected Parkinson-related pages provide realistic field types and clinical layout constraints. \\
+Document understanding & The generated PDFs are rendered as images and read with local VLM extraction. \\
+Synthetic data generation & The project creates shareable synthetic cases instead of relying on real patient documents. \\
+Handwriting realism & The renderer uses controlled handwriting and ink variation while preserving the form grid. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+Synthea demonstrates a separate approach to generating synthetic patients and electronic health records \cite{synthea}. Its record-generation goal provides useful context, whereas the present project couples generated answers to a visible form and explicit field coordinates. Dataset documentation should describe generation assumptions, scope, and limitations, following the reporting motivation of Datasheets for Datasets \cite{datasheets}. Model Cards similarly motivate recording evaluation conditions and intended uses \cite{modelcards}.
+
+\topic{Why FHIR Became Necessary}
+In the first stage of the project, the generated PDF was the most visible result. This was useful for improving realism: font size, line placement, grid preservation, tick style, and ink appearance could all be inspected directly. However, a realistic-looking PDF still left one central question unanswered: how can the system prove that a model read the correct value from the correct field?
+
+FHIR became necessary at this point. It provides the structured answer layer behind the visual form. When the generator creates a date, score, medication time, or completion value, that value is not only drawn on the PDF. It is also written into a QuestionnaireResponse with a stable linkId and an appropriate answer type. The PDF becomes the visual challenge, while the FHIR response becomes the answer key.
+
+This changes the role of the generated forms. They are no longer only examples for visual inspection; they become benchmark items. A model prediction can be compared against the corresponding FHIR answer, and an error can be traced back to a specific field. In this sense, FHIR is not an additional export at the end of the workflow. It is the structure that makes automatic evaluation possible.
+
+
+\chapter{Method}
+
+This chapter describes how the synthetic clinical-form benchmark was designed and implemented. The method follows the complete path of one generated case: first the clinical form material is analysed, then synthetic values are generated, then the same values are written into both a visual PDF and a structured FHIR QuestionnaireResponse, and finally the rendered form is evaluated with local visual-language-model extraction.
+
+The central principle of the method is that every clinical value has one source. A value is not written manually into the PDF and then separately copied into the structured data. Instead, the generator creates a case record first. From this case record, the renderer produces the visual clinical form, and the FHIR writer produces the machine-readable QuestionnaireResponse. This keeps the visible document and the structured answer key synchronized.
+
+The method was developed iteratively. Early work focused mainly on making the generated PDF visually similar to the original clinical forms. During this stage, problems appeared in line alignment, handwriting size, grid preservation, checkbox ticks, and dense score tables. These visual problems led to a more structured implementation: the template background was separated from the handwritten answer layer, FHIR was added as ground truth, mapping metadata was introduced to connect fields to coordinates, and local VLM extraction was added to evaluate whether the generated forms could be read back automatically.
+
+\section{Data}
+
+The source material consists of Parkinson-related clinical assessment forms provided as scanned PDF documents. These forms contain patient information, dates, medication fields, stimulation parameters, questionnaire summaries, MDS-UPDRS sections, Freezing-of-Gait score tables, completion ticks, and dense clinical score layouts. The forms were used as layout references and as examples of the visual difficulty found in paper-based clinical documentation.
+
+Two form packets are considered in the implementation. The first is the primary five-page packet used for the main 100-case dataset. It contains the selected pages used throughout the thesis: patient and medication information, stimulation and summary values, overview score tables, MDS-UPDRS Part IV, and Freezing-of-Gait scoring. The second is an additional Prae-OP template variant. This second template was added later to test whether the same method can be transferred to another clinical layout with different page structure and field positions.
+
+The motivation for using these forms is not only that they contain clinical values, but also that they show typical difficulties of handwritten form completion. Real paper forms may contain unclear handwriting, values written slightly above or below lines, corrections, overwriting, crossed-out answers, missing entries, and inconsistent placement. These observations influenced the synthetic rendering strategy. The generated forms should not look like perfectly typed digital documents; they should preserve the structured form layout while adding controlled handwritten variation.
+
+The implemented primary dataset contains 100 synthetic cases. Each case contains one generated PDF packet, one matching FHIR QuestionnaireResponse JSON file, and metadata in the manifest and quality-control reports. Smaller runs are still useful for debugging and visual inspection, but the documented thesis dataset is the 100-case run.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.92\textwidth]{form_family_overview.pdf}
+\caption{Overview of the two clinical form families used in the thesis: the primary generated packet and the additional Prae-OP variant.}
+\label{fig:form_family_overview}
+\end{figure}
+
+The generated values are synthetic and are not intended to represent real patients. Their purpose is to create controlled research data with known answers. Dates, scores, medication times, and questionnaire values are generated with constraints so that the form content is internally consistent. For example, dates must follow plausible ordering, score totals must match their component values, and completion ticks must correspond to included form sections.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.88\textwidth]{human_error_examples.pdf}
+\caption{Examples cropped from supplied scanned reference forms: variable digit shapes, dense strokes, blank cells, and handwriting close to form lines. Blank cells are not assumed to be completion errors.}
+\label{fig:human_error_examples}
+\end{figure}
+
+\section{Implementation}
+
+The implementation is Rust-centered. Rust is used for synthetic case generation, PDF rendering, FHIR response writing, validation, VLM extraction orchestration, and benchmarking. This decision makes the thesis pipeline reproducible as a set of command-line tools instead of a collection of manually edited outputs.
+
+Development began by defining the FHIR Questionnaires for the selected clinical forms. Once this question structure was established, the generation pipeline created a complete synthetic case record. This record contains identifiers, dates, medication values, stimulation values, questionnaire scores, completion states, and visual style settings. From this record, the system creates two synchronized outputs. The first output is the visual PDF form. The second output is the FHIR QuestionnaireResponse, which acts as the ground truth.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.92\textwidth]{pipeline_architecture.png}
+\caption{Implemented pipeline connecting synthetic case generation, FHIR ground truth, PDF rendering, mapping, VLM extraction, and benchmarking.}
+\label{fig:method_pipeline}
+\end{figure}
+
+\topic{FHIR Questionnaire definition.}
+The first FHIR step was to represent the clinical forms as Questionnaires. The selected questions were organised into groups, and each item was assigned a stable linkId, a descriptive text, and an expected data type. The project includes Questionnaire definitions for the clinical packet, MDS-UPDRS, and Freezing-of-Gait fields. These definitions describe what can be answered; they do not yet contain the answers for an individual synthetic case. This question structure was established before writing the corresponding QuestionnaireResponse resources.
+
+\topic{Synthetic case generation.}
+Each case is generated before any page is rendered. This matters because values must remain consistent across the PDF, the FHIR response, and the evaluation files. The same patient-like identifier, examination date, medication values, score totals, and visual style are reused wherever that case appears. This avoids the common problem of a visually correct PDF that does not match the structured answer key.
+
+\topic{FHIR QuestionnaireResponse writing.}
+After the Questionnaire structure is defined and the case record is created, the generated answers are written into a corresponding FHIR QuestionnaireResponse, using the item identifiers and answer types defined by the Questionnaire. The response stores each answer under a stable linkId. Dates, times, numeric scores, decimal values, text fields, and boolean completion indicators are represented with the appropriate FHIR answer types. This makes the FHIR file the structured truth for the generated document.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.90\textwidth]{fhir_response_snippet.png}
+\caption{Example of generated QuestionnaireResponse structure used as ground truth for the visual form.}
+\label{fig:fhir_response_snippet}
+\end{figure}
+
+\topic{Template-preserving PDF rendering.}
+The renderer uses clinical form templates as stable backgrounds and draws only the generated answer layer on top. This decision was important because redrawing the entire form caused doubled or unclear table lines in earlier outputs. In the final method, the original grid and labels are preserved, while generated handwritten values are placed into the existing answer areas.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.92\textwidth]{rendering_before_after.pdf}
+\caption{Enlarged checklist excerpts from two saved development outputs for the same synthetic case. In the earlier output, extra horizontal rules cross the first item's text; the later output separates the text from the row rules. The snapshots use different template revisions; this illustrates the visible layout change rather than an isolated renderer experiment.}
+\label{fig:rendering_before_after}
+\end{figure}
+
+\topic{Numeric scores and completion ticks.}
+Numeric score fields and completion ticks are treated differently. Clinical score tables are filled with numeric values such as 0, 1, 2, 3, or calculated totals. These are score entries, not X/O marks. Ticks are used only for completion boxes or checkbox fields. This distinction is important because the visual layer must respect what the clinical form expects in each region.
+
+\topic{Handwriting and ink variation.}
+Handwriting realism is implemented as controlled variation. Each case receives one handwriting profile for the whole PDF packet, so a single form does not appear to be filled by many different writers. Across the 100 cases, the handwriting profile, ink colour, opacity, slant, and small placement variation can change. This makes the dataset visually varied while keeping each individual case coherent.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.92\textwidth]{handwriting_variation_detail.pdf}
+\caption{Enlarged identity-field excerpts from a separate six-case rendering revision. Examination dates are positioned above the printed rule, and cases 2, 4, and 6 use distinct handwriting fonts. The same page region is shown at a common scale to illustrate differences in generated handwriting and ink colour. These examples illustrate between-case variation; they do not measure realism or demonstrate consistency across all pages of a case.}
+\label{fig:handwriting_variation_contact_sheet}
+\end{figure}
+
+\topic{FHIR-to-PDF mapping.}
+The mapping layer connects the FHIR and PDF sides of the pipeline. A mapping entry stores the field identifier, FHIR linkId, source path in the generated case data, renderer key, page number, PDF coordinates, width, and value type. The same mapping is used when values are placed on the form and when fields are cropped later for VLM extraction.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.92\textwidth]{mapping_editor_example.png}
+\caption{Browser-based mapping editor showing mapped answer boxes and field metadata.}
+\label{fig:mapping_editor_example}
+\end{figure}
+
+The mapping editor was added because coordinate problems are difficult to understand from code alone. The editor displays the page image and overlays the mapped answer boxes. When a field is selected, the editor shows its FHIR linkId, source value path, renderer key, value type, and coordinates. This makes the mapping easier to explain and easier to correct.
+
+\topic{Validation and quality control.}
+After generation, the Rust quality-control routine checks that case identifiers are unique and that each case has a PDF and a readable FHIR JSON response. It checks that the response resource type is QuestionnaireResponse, its status is completed, and its subject identifier matches the generated case. Selected answers, including identifiers, dates, and score totals, are compared with the corresponding generated values. These are programmed consistency checks; they do not constitute complete FHIR conformance validation or visual inspection of the rendered PDF.
+
+For the saved 100-case handwriting and ink variation run, \nolinkurl{quality_control_report.json} records 100 cases checked, 100 unique case identifiers, and an empty error list. The routine assigns PASS when that error list is empty. Its warning list is initialised empty and is not populated by this routine, so a zero warning count is not independent evidence of quality. Visual legibility, field placement, and VLM extraction accuracy require separate inspection and evaluation. The report's score ranges and means describe generated values; they are not estimates of clinical validity or extraction performance.
+
+\topic{Additional Prae-OP form variant.}
+The additional Prae-OP form variant follows the same implementation principle. It uses separate template previews and separate coordinate calibration, but the underlying method is the same: generate values, store them in FHIR, map the visual fields, render the answer layer, and validate the output. This shows that the method can be extended beyond one fixed form layout.
+
+\section{Evaluation}
+
+The evaluation method tests whether the generated forms can be used as document-understanding benchmark data. A realistic-looking PDF alone is not enough, because visual quality is subjective. A FHIR response alone is also not enough, because it does not test image-based extraction. The evaluation therefore combines both: a local visual-language model reads the rendered form image, and the benchmark compares the prediction with the FHIR answer key.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.92\textwidth]{evaluation_flow.pdf}
+\caption{Evaluation flow from generated PDF to field crop, local VLM prediction, normalization, and FHIR-based benchmark comparison.}
+\label{fig:evaluation_flow}
+\end{figure}
+
+\topic{Field-level cropping.}
+The extraction workflow uses local models through Ollama. For each selected field, the PDF page is rendered as an image. The mapping coordinates are then used to crop the answer region. This crop is sent to the model together with a field-specific prompt from the prompt JSON file. The model response is stored as prediction data and compared with the corresponding FHIR answer.
+
+Field-level cropping is used instead of asking the model to read the whole page at once. This reduces ambiguity, especially in dense clinical tables where many values, labels, and units are close together. It also makes errors easier to diagnose. If a prediction is wrong, the crop can be inspected to decide whether the problem came from the crop, the prompt, the visual rendering, the normalization rule, or the model itself.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.92\textwidth]{field_crop_examples.png}
+\caption{Examples of mapped field crops used as local VLM inputs.}
+\label{fig:field_crop_examples}
+\end{figure}
+
+\topic{Prompt-controlled extraction.}
+The prompt JSON keeps extraction instructions separate from the Rust code. This allows prompt wording to be improved without changing the extractor. Different field types require different instructions: date fields should return dates, score fields should return numbers, time fields should return times, and checkbox fields should return completion states. This structure also supports future comparison of different prompting strategies.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.88\textwidth]{prompt_json_example.png}
+\caption{Example of field-specific prompt configuration used for local VLM extraction.}
+\label{fig:prompt_json_example}
+\end{figure}
+
+\topic{Benchmarking against FHIR.}
+The benchmark compares normalized model predictions against FHIR ground truth. Normalization is needed because a model may return the correct value in a slightly different format. Dates, times, decimal values, and boolean values are converted into comparable forms before scoring. The benchmark can then report correctness at field level and summarize the results using precision, recall, and F1.
+
+\topic{Weak-field diagnosis.}
+Extraction errors are treated as diagnostic information. A wrong prediction may be caused by a crop that is too wide, a crop that is too narrow, ambiguous prompt wording, faint handwriting, values placed too close to grid lines, or a model limitation. The evaluation therefore does not only record whether a field is correct; it also supports inspection of why a field failed.
+
+Table~\ref{tab:weak_field_diagnosis} gives the diagnostic categories, observable symptoms, and possible corrective actions. They provide a review framework rather than an automatically established cause for each error. For a failed field, the full page and crop should first be compared with the intended answer, followed by inspection of the raw model response and its normalised value. Crop, rendering, prompt, and normalisation issues should be investigated before attributing the residual error to the model. More than one cause may apply; where the available evidence does not separate them, the cause remains uncertain. No category frequencies are inferred from this framework.
+
+This evaluation design supports three kinds of comparison. First, visual comparison can show how the generated forms improved from early outputs to cleaner template-preserving results. Second, structural comparison can show the difference between visual-only generation and FHIR-connected generation. Third, extraction comparison can test how well local VLMs recover values from cleaner fields, handwritten fields, or dense table regions.
+
+The current evaluation is interpreted cautiously. Small model runs are useful to confirm that the pipeline works, but they are not enough to claim that one model is better than another. A fair model comparison requires the same cases, fields, crops, prompts, and normalization rules. Therefore, the main methodological contribution is the reproducible evaluation framework: generated form images, FHIR ground truth, mapping-based crops, prompt-controlled extraction, and benchmark comparison.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.92\textwidth]{method_summary_chain.pdf}
+\caption{End-to-end method chain from synthetic case values to benchmark result.}
+\label{fig:method_summary_chain}
+\end{figure}
+
+\chapter{Results}
+The implemented pipeline produced 100 paired clinical-form packets and FHIR responses, supported field-level mapping, and recovered 46 of 50 selected values in the ten-case local VLM baseline. These outcomes demonstrate the central contribution: generated clinical documents can be connected to structured answers and evaluated through a working extraction workflow. It separates three evidence sets: the primary 100-case dataset, the smaller local VLM experiments, and subsequent rendering revisions. These outputs were produced at different development stages and are not treated as a single matched experiment. The results address the four research questions through dataset production, field mapping, visual rendering, and recovery of structured answers from images.
+
+\section{Generated Dataset and FHIR Outputs}
+The primary run contains 100 generated PDF packets and 100 corresponding FHIR QuestionnaireResponse files. Inspection of the PDF files confirms five pages per packet, giving 500 generated pages. The run also contains a case manifest, a rendering audit, and a quality-control report. Together, these outputs provide a documented dataset in which each case has both a visual representation and a structured answer key. Generating the two from shared case values makes the dataset practical for repeatable field-level experiments.
+
+\begin{table}[H]
+\centering
+\caption{Verified inventory of the primary handwriting and ink variation run.}
+\label{tab:results_inventory}
+\begin{tabularx}{\textwidth}{Y r}
+\toprule
+Output & Count \\
+\midrule
+Synthetic case PDF packets & 100 \\
+Pages per packet & 5 \\
+Total generated PDF pages & 500 \\
+FHIR QuestionnaireResponse files & 100 \\
+Unique case identifiers recorded by quality control & 100 \\
+Errors recorded by the generation quality-control routine & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The saved run is identified as \nolinkurl{realistic-100-handwriting-ink-variation}. Its quality-control report records PASS for the implemented checks. As described in Method, these checks cover output existence, selected response properties, and agreement between selected answers and generated case values. The result establishes that no errors were recorded by those checks. It does not establish complete FHIR conformance, clinical validity of synthetic scores, or visual correctness of every field on all 500 pages.
+
+The additional Prae-OP form provides a second implemented layout. Its saved output demonstrates that the generation approach can be applied to another template with separate coordinate calibration. Successful generation for the second layout demonstrates that the architecture can accommodate template-specific mappings. Extraction performance on this additional family remains to be measured separately.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.95\textwidth]{prae2_current_output_montage.png}
+\caption{Saved output from the additional Prae-OP template. The example demonstrates a second implemented layout; it is separate from the primary 100-case packet and the extraction experiments below.}
+\label{fig:prae2_current_output_montage}
+\end{figure}
+
+\section{Mapping Coverage and Field Traceability}
+The saved mapping report connects the clinical packet Questionnaire, the PDF mapping, and one sample QuestionnaireResponse from the \nolinkurl{page2-gait-balanced-pass-01} run. It records 286 mapping field identifiers and 276 distinct mapped FHIR paths. These are different quantities: mapping entries need not correspond one-to-one to distinct answer paths.
+
+\begin{table}[H]
+\centering
+\caption{Scope and findings of the saved mapping coverage check.}
+\label{tab:results_mapping}
+\begin{tabularx}{\textwidth}{Y r}
+\toprule
+Quantity & Count \\
+\midrule
+Questionnaire answer paths & 278 \\
+Mapping field identifiers & 286 \\
+Distinct mapped FHIR paths & 276 \\
+Answer paths in the checked sample response & 267 \\
+Sample response paths without a mapping & 0 \\
+Mapped paths unknown to the Questionnaire & 0 \\
+Questionnaire paths without a mapping & 2 \\
+Duplicate mapping identifiers reported & 0 \\
+Coordinate errors reported & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All 267 answer paths present in the checked response have mappings. However, the Questionnaire contains two unmapped paths, \nolinkurl{page-2.bdi-ii} and \nolinkurl{page-2.fog-giladi}. The report therefore supports complete coverage of that sample response, not complete coverage of every possible Questionnaire answer. Likewise, zero coordinate errors means that the programmed coordinate checks passed; it does not prove that every crop selects the correct handwritten value. This distinction becomes visible in the operation-date extraction error below.
+
+\topic{A successful and an unsuccessful traced field.}
+Case \nolinkurl{use_case_005_437489} supplies a concrete example of the connection between structured answers and extraction. The Questionnaire defines the patient identifier as a string and the operation date as a date. The corresponding response contains \texttt{437489} under linkId \texttt{patient-id} and \texttt{2021-06-21} under \texttt{op-date}. The extraction record stores the field path, crop path, prompt, raw model response, and normalised prediction.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Two recorded predictions for synthetic case 005 in the ten-case baseline. Dates are shown in a common display format for comparison.}
+\label{tab:results_trace}
+\begin{tabularx}{\textwidth}{Y l l l}
+\toprule
+Requested field & FHIR answer & Prediction & Outcome \\
+\midrule
+Patient identifier & 437489 & 437489 & Correct \\
+Operation date & 21.06.2021 & 27.12.1952 & Incorrect \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The incorrect operation-date prediction equals the birth-date answer stored for the same case. This is direct evidence of a wrong-field value in the output, consistent with confusion between nearby date fields. It is not simply a date-format difference. The records alone do not isolate whether crop selection, prompt interpretation, or model reading caused the substitution. Nevertheless, the structured reference makes the error identifiable and links it to a specific field rather than treating it as an unexplained page-level failure.
+
+\section{Rendering Outcomes}
+The saved outputs show the practical effects of template and answer-layer revisions. The checklist comparison in Figure~\ref{fig:rendering_before_after} shows extra horizontal rules crossing text in an earlier output and clearer separation in a later template revision. Because the underlying template also changed, this comparison demonstrates an observed layout improvement rather than the isolated effect of one rendering parameter.
+
+The enlarged excerpts in Figure~\ref{fig:handwriting_variation_contact_sheet} show a separate six-case rendering revision in which examination dates were raised above the printed line and distinct fonts were assigned to cases 2, 4, and 6. These examples make the resulting placement and between-case visual differences visible at reading size. They are not the images used in the older extraction experiments below. No change in extraction accuracy is attributed to this latest revision without rerunning the corresponding benchmark.
+
+The rendering result is therefore a set of inspectable generated documents with controlled answer-layer variation and documented corrections. It does not provide a numerical realism score or evidence that readers cannot distinguish generated forms from genuine completed forms. The source scans motivated the rendering choices, but no systematic count of human completion errors was conducted. Blank cells in those scans are not automatically classified as mistakes.
+
+\section{Local VLM Extraction Results}
+\topic{Evaluation scope and metric interpretation.}
+The extraction reports considered here use external model predictions, rather than the benchmark's identity baseline. The ten-case baseline prediction records identify \texttt{gemma3:4b} running through Ollama. The saved reports compare field values against FHIR answers after the benchmark's normalisation step.
+
+The reports use the \texttt{predicted\_only} option. In this mode, the reference set is restricted to field paths present in the predictions. Consequently, the scores describe agreement on the selected predicted fields; they do not measure recovery of every answer in a complete form packet. In particular, an unpredicted field outside that selected set is not counted as a missing answer. This scope is necessary when interpreting the reported recall.
+
+For these reports, precision is the number of correct matches divided by the number of predicted fields, recall is the number of correct matches divided by the selected reference fields, and F1 is their harmonic mean. Explicit denominators are more informative than an isolated F1 value, since metric interpretation depends on the task and aggregation rule \cite{sokolova}. These value-matching experiments do not report binary-classification precision--recall curves of the kind discussed by Saito and Rehmsmeier \cite{saito}.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Recorded Gemma extraction results. Evaluated cases include only cases with non-empty reference or prediction sets. The experiments have different field selections.}
+\label{tab:results_extraction}
+\begin{tabularx}{\textwidth}{Y r r r r r}
+\toprule
+Experiment & Cases & Reference & Predicted & Correct & F1 \\
+\midrule
+Five-field baseline & 10 & 50 & 50 & 46 & 0.920 \\
+Expanded field selection & 3 & 44 & 45 & 27 & 0.607 \\
+Earlier-style pilot & 3 & 15 & 15 & 15 & 1.000 \\
+Later-style pilot & 3 & 15 & 15 & 15 & 1.000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Some saved pilot reports enumerate ten case records even though only three contain evaluated fields. The remaining seven records contain zero reference and zero predicted fields and are marked as exact matches by the saved reporting logic. They are excluded from the evaluated-case counts here. In the expanded experiment, none of the three non-empty cases is an exact match; the seven empty records must not be interpreted as seven successful extractions.
+
+\topic{Ten-case, five-field baseline.}
+The baseline contains five selected page-1 fields per case: patient identifier, examination date, operation date, birth date, and Motilium time. It records 46 correct values from 50 predictions, equivalent to 92\% agreement over this selected set. Six of ten cases have all five tested fields correct. All four incorrect predictions concern the operation-date field.
+
+\begin{table}[H]
+\centering
+\caption{Field-level results for the ten-case baseline.}
+\label{tab:results_baseline_fields}
+\begin{tabularx}{\textwidth}{Y r r}
+\toprule
+Field & Correct / evaluated & Agreement \\
+\midrule
+Patient identifier & 10 / 10 & 100\% \\
+Examination date & 10 / 10 & 100\% \\
+Operation date & 6 / 10 & 60\% \\
+Birth date & 10 / 10 & 100\% \\
+Motilium time & 10 / 10 & 100\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Four of the five tested field types were recovered correctly in all ten cases. This demonstrates consistent extraction of identifiers, examination dates, birth dates, and medication times within the selected sample. The concentration of remaining errors in the operation-date field gives a specific target for refinement. The case-005 example above shows one specific substitution underlying that result. These ten cases do not establish performance on the remaining pages or on real clinical documents.
+
+\topic{Expanded field selection.}
+The expanded experiment contains three non-empty cases, with 15 predictions per case. There are 44 corresponding reference answers and one extra prediction at the Mattis path in case 002. The recorded totals are 27 correct values, 17 incorrect values with reference answers, and one extra prediction. Precision is therefore 27/45 = 0.600, recall on the selected reference set is 27/44 = 0.614, and F1 is 0.607 after rounding.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Incorrect and extra predictions recorded for page-2 fields in the expanded experiment. Counts describe these three cases only.}
+\label{tab:results_expanded_errors}
+\begin{tabularx}{\textwidth}{Y r r}
+\toprule
+Field & Incorrect values & Extra predictions \\
+\midrule
+Left stimulation contact & 2 & 0 \\
+Right stimulation contact & 3 & 0 \\
+Mattis score & 2 & 1 \\
+MoCA score & 1 & 0 \\
+BDI-II summary & 3 & 0 \\
+FOG-Q summary & 3 & 0 \\
+Program number & 3 & 0 \\
+\midrule
+Total & 17 & 1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The expanded test demonstrates that the benchmark can evaluate additional field types and locate errors by their structured paths. All recorded incorrect-value paths in this report are on page 2, including contact values, program number, and questionnaire summaries. This localisation makes the result actionable: crop and prompt inspection can focus on named fields instead of treating the whole packet as a single failed extraction. It does not establish that page density alone caused the errors: the field types, values, and selected sample also differ. The lower aggregate score should therefore not be presented as a controlled effect of adding visual complexity.
+
+\topic{Earlier- and later-style pilot reports.}
+The two saved style pilots each record 15 correct matches across three non-empty cases and five selected fields per case. No errors were recorded on either selected set. Successful extraction in both pilots provides encouraging evidence that the selected fields remain usable across the two saved styles. The ceiling scores apply to these small samples and do not measure a realism benefit across the complete form. Establishing a causal effect would require verification of matched case values, crops, prompts, and model settings followed by broader testing.
+
+\topic{Model comparison and few-shot prompting.}
+Additional project notes describe Qwen smoke tests, but the results above are not a matched ranking of Gemma and Qwen. The primary quantitative finding is that local extraction is feasible on selected fields and becomes less reliable for parts of the expanded field set. Similarly, the saved benchmarks do not establish a few-shot improvement. Few-shot learning provides relevant motivation \cite{fewshot,flamingo}, but no measured gain is claimed without a comparison between prompts with and without demonstrations on the same held-out cases.
+
+\section{Diagnostic Findings and Research Contributions}
+A further outcome is the ability to turn extraction errors into field-specific evidence. The baseline isolates the operation date as the weak field, while the expanded run identifies page-2 value errors and one extra Mattis prediction. The paired FHIR answers and prediction records make both patterns visible and provide a basis for focused improvements. The following diagnostic categories guide investigation of those outcomes. They describe possible mechanisms and checks, not measured frequencies or automatically assigned causes.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Diagnostic framework for investigating the recorded extraction failures.}
+\label{tab:weak_field_diagnosis}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}YY}
+\toprule
+Category & Evidence to inspect & Possible corrective action \\
+\midrule
+Crop & Whether the intended answer is complete and neighbouring values are included. & Recalibrate coordinates and padding. \\
+\addlinespace
+Rendering & Whether the generated value is legible and separate from printed rules. & Adjust position, size, or ink settings. \\
+\addlinespace
+Prompt & Whether the request identifies the intended field and expected answer format. & Clarify field context and response format. \\
+\addlinespace
+Normalisation & Whether a correct raw answer is changed or rejected during comparison. & Correct type-specific parsing. \\
+\addlinespace
+Model reading & Whether errors persist after inspecting the other components. & Test alternative models under matched conditions. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For RQ1, the system delivers paired five-page PDFs and QuestionnaireResponses for 100 cases. The traced examples show that the stored answers support concrete extraction comparisons. The recorded generation checks confirm consistency for the properties they test.
+
+For RQ2, all 267 answer paths in the checked response have mappings, and prediction records retain their structured field identities. This demonstrates traceability for the sample response. The report also makes the remaining coverage boundary explicit: two Questionnaire paths are not mapped.
+
+For RQ3, saved excerpts demonstrate visible improvements in line separation and date placement, together with controlled variation in handwriting appearance. These documented outputs establish practical rendering control; perceived realism and the extraction effect of each change remain separate evaluation questions.
+
+For RQ4, the baseline records 46 correct matches from 50 selected predictions. The expanded experiment records 27 correct matches against 44 reference answers and 45 predictions. These findings establish working local extraction, successful recovery of selected clinical-form values, and field-specific diagnosis of remaining errors. The combined output is a functioning benchmark with clear evidence for its current scope.
+
+\chapter{Discussion}
+\noindent
+The discussion interprets the implemented work as a synthetic benchmark pipeline rather than only a form generator. It explains why synthetic forms are useful, why realism must be controlled, why mapping and FHIR are central, and which limitations remain. The chapter also separates safe claims from claims that still require larger matched experiments.
+
+\section{Why Synthetic Forms Are Useful}
+Synthetic forms are useful when real clinical documents cannot be released. They allow researchers to test extraction pipelines without exposing patient data. Because each synthetic form has exact FHIR ground truth, extraction errors can be measured objectively.
+
+In this project, the generated PDFs are not independent from the structured data. The same generated case record is used to create the visual form and the FHIR QuestionnaireResponse. This is important because it prevents manual transcription from becoming a hidden source of error. If the visible field, the FHIR answer, and the mapping entry all refer to the same generated value, then the benchmark can measure extraction quality at field level.
+
+The synthetic dataset also supports repeated experiments. The same case can be rendered with cleaner values, more realistic handwriting, different ink opacity, or a different template placement. The FHIR answer does not change. This makes it possible to ask a controlled research question: which visual changes make extraction easier or harder?
+
+
+\section{Limits of Visual Realism}
+Visual realism is subjective, and making a form look more human does not automatically make it more useful for extraction. In fact, stronger handwriting variation may reduce extraction accuracy. This is why the thesis should treat realism and readability as a measurable trade-off rather than only an aesthetic target.
+
+The implementation therefore avoids uncontrolled realism. For example, it does not randomly change handwriting style inside a single PDF packet, because that looked visually inconsistent. Instead, one handwriting profile is assigned to one case packet and the variation happens between cases. This reflects the expectation that one completed form packet would usually be filled by one person or one consistent writing style.
+
+The same idea applies to ink and placement. Slight slant, opacity changes, and baseline variation help the values look handwritten, but the values must still stay inside their clinical answer regions. If realism destroys readability, the benchmark becomes less useful. The final renderer therefore balances handwritten appearance with line-safe placement.
+
+\begin{figure}[H]
+\centering
+\thesisfig[width=0.90\textwidth]{realism_accuracy_tradeoff.png}
+\caption{Conceptual trade-off used during implementation: the target is controlled realism with readable fields and stable grids, not uncontrolled distortion.}
+\label{fig:realism_accuracy_tradeoff}
+\end{figure}
+
+
+\topic{Importance of Mapping}
+Mapping is one of the strongest technical parts of the project. It makes the form generation, VLM extraction, and benchmark comparable because all three use the same field definitions. When a field is moved visually, the mapping can be updated and all later steps still know where to look.
+
+The mapping layer also makes the work easier to explain technically. A clinical field has a FHIR linkId, a source path in the generated case data, a renderer key, and a PDF coordinate. Without mapping, these would be scattered across the code. With mapping, they become explicit metadata. This is why the browser-based mapping editor was useful: it allowed visual inspection of field boxes and helped diagnose whether an extraction failure came from a crop problem, a prompt problem, or model limitation.
+
+In future extensions, the mapping design can support additional forms. Adding a new page mainly requires a template image, FHIR field definitions, and coordinate entries. The extraction and benchmark logic can then reuse the same field-level process.
+
+
+\topic{FHIR as Evaluation Backbone}
+FHIR is the evaluation backbone because it stores the truth behind every generated value. The PDF is what the model sees; FHIR is what the benchmark knows. This separation is the reason the pipeline can evaluate extraction accuracy without manual annotation.
+
+The use of QuestionnaireResponse is especially suitable because the selected clinical pages behave like forms: they contain fields, answers, checkboxes, numeric scores, and totals. The linkId structure gives every answer a stable identity. This allows the benchmark to compare a predicted value against a specific expected answer rather than only checking whether some text was found somewhere on the page.
+
+This also gives the thesis a stronger software-engineering contribution. The project is not only producing synthetic images; it is producing paired image and structured-data outputs. That pairing is what makes the dataset usable for OCR, VLM, or document-understanding experiments.
+
+
+\topic{Reproducibility}
+The project is reproducible because generation commands, mapping files, prompt files, and Rust validation tools are stored in the repository. Generated PDFs can be recreated rather than manually maintained. This is important for a master thesis because the method should be inspectable and repeatable.
+
+Reproducibility was one reason for moving the main implementation toward Rust. The generator, renderer, mapping validation, VLM extraction, and benchmark steps are organized as command-line programs. This makes the workflow easier to rerun and easier to describe in the thesis. It also reduces dependency on manual editing of outputs.
+
+A reproducible run folder contains the generated PDFs, FHIR responses, manifest files, selected preview images, and quality-control outputs. These files document not only what was generated, but also how it can be checked. This helps separate thesis evidence from subjective visual judgement.
+
+
+\section{Interpretation of Current Evaluation}
+The current evaluation should be interpreted as an implemented benchmark framework with initial extraction evidence, not as a final large-scale clinical model study. This distinction is important. The project has created the infrastructure needed for evaluation: generated PDFs, FHIR ground truth, mapping coordinates, prompt JSON, field crops, prediction files, and benchmark metrics. That infrastructure is the central result.
+
+The available small-scale model tests are useful because they prove that the pipeline runs end to end. A local VLM can be called, predictions can be written, and the benchmark can compare those predictions against FHIR. However, final claims about model superiority require larger matched experiments. The thesis can therefore safely claim that the evaluation pipeline is implemented and that early results demonstrate feasibility, while presenting larger comparison as future work.
+
+This framing protects the thesis from overclaiming and at the same time shows the amount of work completed. The contribution is not only the final accuracy number. It is the reproducible mechanism that makes such accuracy numbers possible.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Safe interpretation of current thesis results.}
+\label{tab:result_interpretation}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}Y}
+\toprule
+Result type & What can be claimed & What should not be overclaimed \\
+\midrule
+100-case generation & The generator can create a sizeable synthetic dataset with PDF and FHIR outputs. & The data should not be presented as real patient data. \\
+FHIR ground truth & Every generated value can be stored as structured answer data. & FHIR modelling does not prove clinical diagnostic validity. \\
+Mapping editor & Field positions can be inspected and adjusted visually. & The editor does not automatically solve all layout errors. \\
+Small VLM tests & The extraction pipeline works end to end. & Small tests are not enough to rank models statistically. \\
+Visual realism & The forms are improved and closer to original form appearance. & Visual realism is not yet formally rated by clinicians. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Limitations and Future Work}
+\noindent
+This section separates the limitations of the current implementation from the extensions that would make the benchmark stronger. The limitations are important because they define what the thesis can claim safely. The future-work points then show how the implemented architecture can be extended after the current submission.
+
+\topic{Summary of Limitations}
+The project has several limitations that should be stated clearly. These limitations do not weaken the thesis; they show that the work is being evaluated honestly. The generated forms are synthetic and should be used for research benchmarking, not clinical decision-making. The values are plausible and internally consistent, but they are not derived from real patient trajectories. The visual realism has been improved through comparison with original forms, but it has not yet been validated through a formal blinded clinician study.
+
+The evaluation also has limitations. The VLM extraction workflow is implemented, but larger matched experiments are still needed before making strong claims about which model performs best. Dense fields on page 2 and page 5 remain harder than simple identity and date fields. This is expected because dense clinical tables contain many nearby labels, units, and numbers.
+
+These limitations define the next research steps. The project has reached the point where systematic benchmarking is possible. The remaining work is to increase the sample size, broaden the field set, compare visual conditions, and measure whether handwriting realism helps or hurts extraction.
+
+
+\topic{Remaining VLM Evaluation Work}
+The next evaluation step is to run matched benchmarks on more cases and more fields. A fair comparison should keep the case set, field set, prompt file, and visual condition fixed. Only then should model performance differences be discussed as thesis findings.
+
+The current extraction workflow is already implemented, but the measured results are still limited by the size of the evaluated sample. Small tests are useful to confirm that the pipeline works, but they are not enough for strong claims about model performance. The final evaluation should therefore increase the number of cases and include both easy fields, such as dates and IDs, and harder fields, such as dense page-2 score values and mixed-format stimulation entries.
+
+Another future task is weak-field diagnosis. If a model reads a field incorrectly, the reason should be classified as one of four causes: wrong crop, unclear prompt, visual handwriting difficulty, or model limitation. This would make the evaluation more informative than a single F1 score.
+
+
+\topic{Real Original Forms}
+Original clinical forms have been used visually as references, but a formal benchmark comparing original scanned forms against generated forms remains future work. Such a comparison would require a reliable annotation strategy and careful handling of privacy restrictions.
+
+The current work uses original forms mainly to guide visual design: grid preservation, writing placement, size, tick style, and scan-like appearance. This helped improve the synthetic output, but it is not the same as a formal real-versus-synthetic evaluation. A future study could use a small anonymized set of real documents, manually annotate selected fields, and compare extraction accuracy against the synthetic benchmark.
+
+Such a comparison would answer an important transfer question: does performance on synthetic forms predict performance on real scanned clinical forms? This question is outside the current completed implementation but is a natural next research direction.
+
+
+\topic{Handwriting Generation}
+The current handwriting system uses font, jitter, stroke, opacity, and profile variation. More advanced approaches could use glyph extraction from collected handwriting samples or generative handwriting models. However, these should be introduced only if they improve the measurable benchmark story.
+
+The main limitation is that font-based handwriting can still look more regular than real handwriting. The project reduced this problem by using case-level handwriting profiles and realistic ink variation, but genuine human handwriting includes irregular letter shapes, pressure changes, spacing changes, and stroke-level variation. A future implementation could build a small handwriting glyph library from collected samples and compose values from those glyphs.
+
+This extension should be evaluated carefully. More realistic handwriting may make the forms visually better, but it may also reduce extraction accuracy. The strongest thesis extension would therefore compare extraction results across different handwriting realism levels.
+
+
+\topic{Broader Questionnaire Coverage}
+The current prototype focuses on a primary five-page packet and an additional Prae-OP template variant. Future work can extend the mapping and renderer to additional questionnaire pages. The same pipeline design can be reused: generate values, store FHIR, map coordinates, render, crop, extract, and benchmark.
+
+Extending the page set would require additional questionnaire definitions, generator constraints, and mapping coordinates. The main challenge is not only drawing more values but keeping clinical meaning consistent. For example, questionnaire totals must match item-level responses, date fields must remain plausible, and completion ticks must correspond to the forms that are actually included.
+
+Because the architecture is form-agnostic, the existing mapping editor and benchmark runner can support these future forms once their mappings are available.
+
+
+\topic{Repository Cleanup}
+Large generated outputs should not all be committed to GitHub. The repository should contain source code, templates, mappings, prompts, documentation, and selected small examples. Full generated runs can be regenerated locally and stored outside version control.
+
+This is important because 100 generated PDF packets can become large and make the repository difficult to review. A clean repository should therefore include the Rust source code, blank templates, mapping JSON, prompt JSON, README, thesis figures, and a small demonstration output. The full dataset can be regenerated with the documented command when needed.
+
+This separation keeps the repository professional while still preserving reproducibility.
+
+
+\topic{Drawbacks and Risks}
+The main drawback of a synthetic benchmark is that it may not perfectly represent real-world clinical documents. Real forms can contain unexpected handwriting, incomplete answers, scanning artifacts, stains, folded pages, inconsistent completion habits, and clinical values that do not follow the synthetic generator's assumptions. A synthetic benchmark can control variables, but this control can also simplify reality.
+
+Another risk is that visual realism and machine readability can move in opposite directions. A very clean synthetic form may be easier for models but less realistic. A very realistic handwritten form may be more convincing visually but harder for extraction. This means that realism should not be optimized blindly. It should be measured through extraction accuracy and, if possible, through human visual assessment.
+
+A third drawback is maintenance effort. Every new form page requires a template, generated values, FHIR fields, mapping coordinates, renderer logic, and validation. The mapping layer reduces this complexity, but it does not remove it completely. This is why the thesis focuses on five representative pages rather than every possible questionnaire page.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt plus 1fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}}
+\caption{Drawbacks, risks, and mitigation strategies.}\label{tab:drawbacks_risks}\\
+\toprule
+Drawback & Reason & Impact & Mitigation \\
+\midrule
+\endfirsthead
+\toprule
+Drawback & Reason & Impact & Mitigation \\
+\midrule
+\endhead
+Synthetic-to-real gap & Generated forms cannot capture all real clinical variation. & Model performance may differ on real scans. & Use original forms as visual references and plan future real-document comparison. \\
+\addlinespace[2pt]
+Clinical plausibility limit & Values are constrained but not based on real patient progression. & Data should not be used for clinical inference. & Present the dataset as research benchmark data only. \\
+\addlinespace[2pt]
+Realism-readability trade-off & More realistic handwriting can reduce extraction accuracy. & Visual improvement may hurt model results. & Compare visual conditions using the same FHIR ground truth. \\
+\addlinespace[2pt]
+Mapping maintenance & Every field requires coordinates and metadata. & Adding pages takes manual work. & Use mapping editor and validation checks. \\
+\addlinespace[2pt]
+Small model comparison & Only limited matched model tests have been run so far. & Cannot strongly rank VLMs yet. & Run larger matched benchmarks before final claims. \\
+\addlinespace[2pt]
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\chapter{Conclusion}
+\noindent
+This thesis developed and demonstrated a Rust-centered pipeline that connects synthetic clinical-form generation with structured HL7 FHIR ground truth and local visual-language-model evaluation. Its main achievement is the complete connection between generated case values, visible form entries, structured answers, field mappings, and recorded extraction outcomes. This connection makes the generated documents usable for systematic document-understanding experiments.
+
+The primary dataset contains 100 synthetic cases, represented by 100 five-page PDF packets and 100 corresponding QuestionnaireResponses: 500 generated pages with structured answer records. The generation routine reported no errors in its implemented consistency checks. The shared case representation gives the visual and structured outputs a common source, while stored manifests and run reports document the generated material. These outputs provide a concrete research artifact for developing and testing extraction workflows without requiring real patient records for every experiment.
+
+The FHIR work established the question structure before populating individual responses. Questionnaires define the grouped items, field identifiers, and expected answer types; QuestionnaireResponses hold the generated answers. The mapping layer connects those field identities to locations in the PDF. In the saved coverage check, all 267 answer paths present in the sample response were mapped, with no unknown mapped paths or reported coordinate errors. Two Questionnaire paths remained unmapped, making the remaining scope visible. The resulting field identities also connect model predictions to the answers against which they are evaluated.
+
+The rendering work demonstrated control over both form preservation and answer appearance. Saved revisions show clearer separation between printed rules and text, improved date placement, and variation in handwriting and ink between cases. The additional Prae-OP template demonstrates that the implementation can accommodate a second clinical layout through separate mapping and placement decisions. These achievements establish a configurable document-generation workflow whose outputs can be inspected and refined at field level.
+
+The extraction experiments demonstrate that this generated material can support quantitative evaluation with a locally executed VLM. The ten-case Gemma baseline recovered 46 of 50 selected values correctly, with all five tested fields correct in six cases. Four of the five field types were correct in every case; the remaining errors were concentrated in operation-date extraction. A traced example showed a birth-date value returned for the operation-date request, illustrating how the structured reference exposes a specific wrong-field substitution.
+
+The expanded experiment extended evaluation to additional fields and recorded 27 correct matches against 44 selected reference answers and 45 predictions, with F1 of 0.607. Its field-level reports located the incorrect values on page 2 and identified one extra Mattis prediction. This result adds diagnostic value to the benchmark: it identifies concrete targets for crop, prompt, and rendering review. The smaller style pilots each recovered all 15 selected answers. Together, the experiments demonstrate successful extraction within defined samples and a working process for identifying where further improvement is needed.
+
+These findings support the thesis's software-engineering contribution across all four research questions: paired document and FHIR generation, explicit mapping, controllable visual rendering, and local extraction against known answers. The reported scores describe selected-field experiments, not full-packet or clinical validation. Larger matched studies can now build on the implemented workflow to evaluate additional fields, compare models and prompting strategies, and measure the effect of visual changes. The existing dataset, mappings, and reporting artifacts provide the starting point for that work.
+
+The lasting contribution is a reusable experimental foundation in which synthetic clinical forms have known answers and extraction outcomes can be traced to individual fields. By bringing generation, healthcare data representation, and model evaluation into one implemented workflow, the thesis makes clinical document-understanding experiments more inspectable and easier to develop systematically.
+
+
+\appendix
+\chapter{Extended Implementation Notes}
+\noindent
+This chapter collects implementation notes that support the main method and results chapters. The purpose is to make the software work easier to defend during review: each note explains a concrete design decision, the part of the pipeline it affects, and why it matters for reproducibility or evaluation.
+
+\topic{Case ID generation}
+The case identifier is generated as a synthetic numeric identifier and stored in both manifest and FHIR. It is drawn on page 1 and repeated where required by the selected templates.
+
+
+\topic{Date generation}
+Examination date, operation date, and birth date are generated with plausible ordering. The FHIR response stores dates in canonical format while the PDF renderer writes German-style visual dates.
+
+
+\topic{Medication times}
+Medication times are generated in a plausible morning sequence and rendered inside the medication box. They are also stored in the FHIR response as time values.
+
+
+\topic{Medication dose fields}
+Dose values such as Madopar LT are generated as numeric medication values and placed using page-specific coordinates.
+
+
+\topic{Stimulation system names}
+The generator samples plausible DBS system names and stimulation settings. These values are used on summary pages and stored structurally.
+
+
+\topic{Numeric score generation}
+Score fields are generated as numeric values, with totals calculated from item values where appropriate.
+
+
+\topic{FOG totals}
+The FOG page total is calculated from item-level values, then rendered into the total row and stored in FHIR.
+
+
+\topic{MDS-UPDRS Part IV totals}
+Part IV item scores are generated consistently with supporting duration fields and summed automatically.
+
+
+\topic{Completion ticks}
+Ticks are drawn only for completion or checkbox fields and are implemented as stroke paths rather than typed symbols.
+
+
+\topic{Ink opacity}
+Ink opacity and color are controlled by the case handwriting profile to avoid fully artificial black text.
+
+
+\topic{Handwriting profile assignment}
+One handwriting profile is assigned per case so a single PDF packet looks internally consistent.
+
+
+\topic{Template preservation}
+The form background is preserved to avoid double-line artifacts and grid destruction.
+
+
+\topic{Coordinate mapping}
+Coordinates are maintained in a mapping JSON file so visual placement can be inspected and edited without changing clinical meaning.
+
+
+\topic{Mapping editor UI}
+The editor is a local browser tool for visual coordinate checking. It is not the generator itself; it edits or inspects the mapping layer.
+
+
+\topic{FHIR linkId design}
+The linkId identifies the clinical field and allows extraction results to be matched to ground truth.
+
+
+\topic{Source case path}
+The source path points to the generated value inside the synthetic case data structure.
+
+
+\topic{Renderer key}
+The renderer key connects mapping metadata to the code path that draws the field.
+
+
+\topic{VLM prompt file}
+Prompts are stored as JSON so extraction instructions can be improved independently of Rust code.
+
+
+\topic{Field crop generation}
+The extractor renders pages as images and crops answer regions using mapping coordinates.
+
+
+\topic{Ollama model call}
+The extractor sends the image crop and prompt to a local model through Ollama.
+
+
+\topic{Prediction normalization}
+Predicted strings are normalized into dates, times, booleans, integers, or decimals before comparison.
+
+
+\topic{Benchmark metrics}
+Precision, recall, and F1 summarize how many predicted fields match FHIR truth.
+
+
+\topic{Weak field diagnosis}
+If a field fails extraction, the cause can be crop error, prompt ambiguity, model limitation, or visual handwriting difficulty.
+
+
+\topic{GitHub output policy}
+The repository should store code and small examples, while large 100-case output folders remain reproducible but not fully committed.
+
+
+\topic{Overleaf model}
+This LaTeX package is designed for Overleaf and includes figures, tables, technical descriptions, evaluation details, and implementation notes.
+
+
+\chapter{Additional Tables}
+\noindent
+The final chapter contains compact reference tables that summarize field categories and submission readiness. These tables are included so that implementation details can be checked quickly without interrupting the main argument of the thesis.
+
+\section{Selected Field Categories}
+The following table summarizes the types of fields represented in the primary five-page packet. The additional Prae-OP variant is discussed as a transfer template rather than as a replacement for this field-category table. It is intentionally written as a wrapped longtable to avoid text overlap in Overleaf.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt plus 1fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}}
+\caption{Selected field categories covered by the primary implemented five-page packet.}\label{tab:field_categories}\\
+\toprule
+Field group & Examples & FHIR representation & Rendering concern \\
+\midrule
+\endfirsthead
+\toprule
+Field group & Examples & FHIR representation & Rendering concern \\
+\midrule
+\endhead
+Identity and date & Case ID, examination date, operation date, birth date & String and date answers & Line-safe placement and realistic date handwriting. \\
+\addlinespace[2pt]
+Medication & Motilium time, T1, Madopar dose, Madopar time, T2 & Time and integer/string answers & Avoid overlap with printed labels and unit text. \\
+\addlinespace[2pt]
+Completion & Contents list and section completion boxes & Boolean answers & Human-style tick marks inside checkbox areas. \\
+\addlinespace[2pt]
+Stimulation & System, programme, side, amplitude, pulse width, frequency & String, integer, decimal answers & Dense table coordinates and compact writing. \\
+\addlinespace[2pt]
+Score summary & MOCA, Mattis, PDQ, LARS, MFIS, PDSS, Berg, FOG & Integer and decimal answers & Numeric values centered in table cells. \\
+\addlinespace[2pt]
+GaitRite & Walking times, steps, freezing counts, mean values & Decimal and integer answers & Multiple small values inside one dense table region. \\
+\addlinespace[2pt]
+MDS-UPDRS Part IV & Items 4.1--4.6, total, supporting durations & Integer and percentage answers & Consistency between hour fields, percentages, and scores. \\
+\addlinespace[2pt]
+FOG score & Item values and total & Numeric score answers & Valid score semantics and total calculation. \\
+\addlinespace[2pt]
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\section{Final Thesis Checklist}
+The checklist below summarizes the current thesis state. It separates implemented work from remaining work so that the final month can be focused.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt plus 1fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}}
+\caption{Current completion checklist for the thesis project.}\label{tab:final_checklist}\\
+\toprule
+Item & Status & Evidence & Remaining action \\
+\midrule
+\endfirsthead
+\toprule
+Item & Status & Evidence & Remaining action \\
+\midrule
+\endhead
+100-case generation & Implemented & Current run folder and manifests. & Keep selected examples for thesis and GitHub. \\
+\addlinespace[2pt]
+FHIR responses & Implemented & fhir\_responses folder with one JSON per case. & Continue validation after any field changes. \\
+\addlinespace[2pt]
+Five selected pages & Implemented & Page 1--5 output figures. & Final visual inspection. \\
+\addlinespace[2pt]
+Mapping editor & Implemented & Local browser tool and mapping JSON. & Use for coordinate adjustment if fields move. \\
+\addlinespace[2pt]
+VLM extraction & Implemented & Rust extractor and prompt file. & Run larger matched benchmarks. \\
+\addlinespace[2pt]
+Benchmarking & Implemented & Benchmark reports and summary snippets. & Write stable results after enough cases. \\
+\addlinespace[2pt]
+Thesis writing & In progress & This Overleaf model. & Refine language and add final measured results. \\
+\addlinespace[2pt]
+Submission preparation & Planned & Final writing and formatting stage. & Final proofreading and repository cleanup. \\
+\addlinespace[2pt]
+\bottomrule
+\end{longtable}
+\endgroup
+
+
+\clearpage
+\addcontentsline{toc}{chapter}{References}
+\begin{thebibliography}{99}
+\bibitem{hl7fhir} HL7 International. \textit{HL7 FHIR Release 4 Specification}. 2019. Available at: \url{https://hl7.org/fhir/R4/}.
+\bibitem{hl7questionnaire} HL7 International. \textit{FHIR Questionnaire and QuestionnaireResponse Resources}. 2019. Available at: \url{https://hl7.org/fhir/R4/questionnaireresponse.html}.
+\bibitem{ollama} Ollama. \textit{Ollama: Local Large Language Model Runtime}. 2026. Available at: \url{https://ollama.com/}.
+\bibitem{llava} Liu, H., Li, C., Wu, Q., and Lee, Y. J. \textit{Visual Instruction Tuning}. 2023. Available at: \url{https://arxiv.org/abs/2304.08485}.
+\bibitem{qwenvl} Bai, J., Bai, S., Yang, S., Wang, S., Tan, S., Wang, P., Lin, J., Zhou, C., and Zhou, J. \textit{Qwen-VL: A Versatile Vision-Language Model for Understanding, Localization, Text Reading, and Beyond}. 2023. Available at: \url{https://arxiv.org/abs/2308.12966}.
+\bibitem{gemma} Team Gemma. \textit{Gemma: Open Models Based on Gemini Research and Technology}. 2024. Available at: \url{https://arxiv.org/abs/2403.08295}.
+\bibitem{docvqa} Mathew, M., Karatzas, D., and Jawahar, C. V. \textit{DocVQA: A Dataset for VQA on Document Images}. IEEE Winter Conference on Applications of Computer Vision, 2021.
+\bibitem{layoutlm} Xu, Y., Li, M., Cui, L., Huang, S., Wei, F., and Zhou, M. \textit{LayoutLM: Pre-training of Text and Layout for Document Image Understanding}. Proceedings of KDD, 2020.
+\bibitem{layoutlmv2} Xu, Y., Xu, Y., Lv, T., Cui, L., Wei, F., Wang, G., Lu, Y., Florencio, D., Zhang, C., Che, W., Zhang, M., and Zhou, L. \textit{LayoutLMv2: Multi-modal Pre-training for Visually-rich Document Understanding}. ACL, 2021.
+\bibitem{donut} Kim, G., Hong, T., Yim, M., Nam, J., Park, J., Yim, J., Hwang, W., Yun, S., Han, D., and Park, S. \textit{OCR-free Document Understanding Transformer}. ECCV, 2022.
+\bibitem{trocr} Li, M., Lv, T., Cui, L., Lu, Y., Florencio, D., Zhang, C., Li, Z., and Wei, F. \textit{TrOCR: Transformer-based Optical Character Recognition with Pre-trained Models}. AAAI, 2023.
+\bibitem{tesseract} Smith, R. \textit{An Overview of the Tesseract OCR Engine}. Proceedings of the Ninth International Conference on Document Analysis and Recognition, 2007.
+\bibitem{mdsupdrs} Movement Disorder Society. \textit{Movement Disorder Society Unified Parkinson's Disease Rating Scale}. 2008.
+\bibitem{parkinson_forms} Postuma, R. B., Berg, D., et al. \textit{MDS clinical diagnostic criteria for Parkinson's disease}. Movement Disorders, 30(12):1591--1601, 2015. Available at: \url{https://doi.org/10.1002/mds.26424}.
+\bibitem{goetz_mdsupdrs} Goetz, C. G., Tilley, B. C., Shaftman, S. R., Stebbins, G. T., Fahn, S., Martinez-Martin, P., Poewe, W., Sampaio, C., Stern, M. B., Dodel, R., Dubois, B., Holloway, R., Jankovic, J., Kulisevsky, J., Lang, A. E., Lees, A., Leurgans, S., LeWitt, P. A., Nyenhuis, D., Olanow, C. W., Rascol, O., Schrag, A., Teresi, J. A., van Hilten, J. J., and LaPelle, N. \textit{Movement Disorder Society-sponsored revision of the Unified Parkinson's Disease Rating Scale (MDS-UPDRS): Scale presentation and clinimetric testing results}. Movement Disorders, 23(15):2129--2170, 2008.
+\bibitem{fahn_updrs} Fahn, S., Elton, R. L., and Members of the UPDRS Development Committee. \textit{Unified Parkinson's Disease Rating Scale}. In Fahn, S., Marsden, C. D., Calne, D. B., and Goldstein, M. (eds.), Recent Developments in Parkinson's Disease, volume 2, pages 153--163. Macmillan Healthcare Information, 1987.
+\bibitem{fog_giladi} Giladi, N., Shabtai, H., Simon, E. S., Biran, S., Tal, J., and Korczyn, A. D. \textit{Construction of freezing of gait questionnaire for patients with Parkinsonism}. Parkinsonism and Related Disorders, 6(3):165--170, 2000.
+\bibitem{moca} Nasreddine, Z. S., Phillips, N. A., Bedirian, V., Charbonneau, S., Whitehead, V., Collin, I., Cummings, J. L., and Chertkow, H. \textit{The Montreal Cognitive Assessment, MoCA: A brief screening tool for mild cognitive impairment}. Journal of the American Geriatrics Society, 53(4):695--699, 2005.
+\bibitem{berg_balance} Berg, K., Wood-Dauphinee, S., Williams, J. I., and Gayton, D. \textit{Measuring balance in the elderly: Preliminary development of an instrument}. Physiotherapy Canada, 41(6):304--311, 1989.
+\bibitem{pdq39} Peto, V., Jenkinson, C., Fitzpatrick, R., and Greenhall, R. \textit{The development and validation of a short measure of functioning and well being for individuals with Parkinson's disease}. Quality of Life Research, 4(3):241--248, 1995.
+\bibitem{lars} Sockeel, P., Dujardin, K., Devos, D., Deneve, C., Destee, A., and Defebvre, L. \textit{The Lille Apathy Rating Scale (LARS), a new instrument for detecting and quantifying apathy: Validation in Parkinson's disease}. Journal of Neurology, Neurosurgery and Psychiatry, 77(5):579--584, 2006.
+\bibitem{mfis} Fisk, J. D., Ritvo, P. G., Ross, L., Haase, D. A., Marrie, T. J., and Schlech, W. F. \textit{Measuring the functional impact of fatigue: Initial validation of the fatigue impact scale}. Clinical Infectious Diseases, 18(Supplement 1):S79--S83, 1994.
+\bibitem{pdss} Chaudhuri, K. R., Pal, S., DiMarco, A., Whately-Smith, C., Bridgman, K., Mathew, R., Pezzela, F. R., Forbes, A., Hogl, B., and Trenkwalder, C. \textit{The Parkinson's disease sleep scale: A new instrument for assessing sleep and nocturnal disability in Parkinson's disease}. Journal of Neurology, Neurosurgery and Psychiatry, 73(6):629--635, 2002.
+\bibitem{graves_handwriting} Graves, A. \textit{Generating Sequences With Recurrent Neural Networks}. 2013. Available at: \url{https://arxiv.org/abs/1308.0850}.
+\bibitem{distill_handwriting} Carter, S., Ha, D., Johnson, I., and Olah, C. \textit{Experiments in Handwriting with a Neural Network}. Distill, 2016. Available at: \url{https://distill.pub/2016/handwriting/}.
+\bibitem{augraphy} Sparkfish. \textit{Augraphy: A Data Augmentation Library for Document Images}. 2024. Available at: \url{https://github.com/sparkfish/augraphy}.
+\bibitem{synthetic_ehr} Goncalves, A., Ray, P., Soper, B., Stevens, J., Coyle, L., and Sales, A. P. \textit{Generation and evaluation of synthetic patient data}. BMC Medical Research Methodology, 20:108, 2020.
+\bibitem{ehr_gans} Choi, E., Biswal, S., Malin, B., Duke, J., Stewart, W. F., and Sun, J. \textit{Generating multi-label discrete patient records using generative adversarial networks}. Machine Learning for Healthcare, 2017.
+\bibitem{clinical_nlp_privacy} Meystre, S. M., Friedlin, F. J., South, B. R., Shen, S., and Samore, M. H. \textit{Automatic de-identification of textual documents in the electronic health record: A review of recent research}. BMC Medical Research Methodology, 10:70, 2010.
+\bibitem{ocr_medical_forms} Dengel, A. and Klein, B. \textit{smartFIX: A requirements-driven system for document analysis and understanding}. Document Analysis Systems, 2002.
+\bibitem{layoutlmv3} Huang, Y., Lv, T., Cui, L., Lu, Y., and Wei, F. \textit{LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking}. 2022. Available at: \url{https://arxiv.org/abs/2204.08387}.
+\bibitem{funsd} Jaume, G., Ekenel, H. K., and Thiran, J.-P. \textit{FUNSD: A Dataset for Form Understanding in Noisy Scanned Documents}. 2019. Available at: \url{https://arxiv.org/abs/1905.13538}.
+\bibitem{xfund} Xu, Y., et al. \textit{XFUND: A Benchmark Dataset for Multilingual Visually Rich Form Understanding}. Findings of ACL, pages 3214--3224, 2022. Available at: \url{https://aclanthology.org/2022.findings-acl.253/}.
+\bibitem{docformer} Appalaraju, S., Jasani, B., Kota, B. U., Xie, Y., and Manmatha, R. \textit{DocFormer: End-to-End Transformer for Document Understanding}. 2021. Available at: \url{https://arxiv.org/abs/2106.11539}.
+\bibitem{pix2struct} Lee, K., et al. \textit{Pix2Struct: Screenshot Parsing as Pretraining for Visual Language Understanding}. ICML, 2023. Available at: \url{https://proceedings.mlr.press/v202/lee23g.html}.
+\bibitem{ocrbench} Liu, Y., et al. \textit{OCRBench: On the Hidden Mystery of OCR in Large Multimodal Models}. 2023. Available at: \url{https://arxiv.org/abs/2305.07895}.
+\bibitem{transformer} Vaswani, A., et al. \textit{Attention Is All You Need}. 2017. Available at: \url{https://arxiv.org/abs/1706.03762}.
+\bibitem{vit} Dosovitskiy, A., et al. \textit{An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale}. 2020. Available at: \url{https://arxiv.org/abs/2010.11929}.
+\bibitem{clip} Radford, A., et al. \textit{Learning Transferable Visual Models From Natural Language Supervision}. ICML, 2021. Available at: \url{https://proceedings.mlr.press/v139/radford21a.html}.
+\bibitem{blip2} Li, J., Li, D., Savarese, S., and Hoi, S. \textit{BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models}. ICML, pages 19730--19742, 2023. Available at: \url{https://proceedings.mlr.press/v202/li23q.html}.
+\bibitem{flamingo} Alayrac, J.-B., et al. \textit{Flamingo: a Visual Language Model for Few-Shot Learning}. 2022. Available at: \url{https://arxiv.org/abs/2204.14198}.
+\bibitem{fewshot} Brown, T. B., et al. \textit{Language Models are Few-Shot Learners}. 2020. Available at: \url{https://arxiv.org/abs/2005.14165}.
+\bibitem{gemma3} Gemma Team, et al. \textit{Gemma 3 Technical Report}. 2025. Available at: \url{https://arxiv.org/abs/2503.19786}.
+\bibitem{qwen2vl} Wang, P., et al. \textit{Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution}. 2024. Available at: \url{https://arxiv.org/abs/2409.12191}.
+\bibitem{qwen25vl} Bai, S., et al. \textit{Qwen2.5-VL Technical Report}. 2025. Available at: \url{https://arxiv.org/abs/2502.13923}.
+\bibitem{synthea} Walonoski, J., et al. \textit{Synthea: An approach, method, and software mechanism for generating synthetic patients and the synthetic electronic health care record}. Journal of the American Medical Informatics Association, 25(3):230--238, 2018. Available at: \url{https://doi.org/10.1093/jamia/ocx079}.
+\bibitem{synthtext} Gupta, A., Vedaldi, A., and Zisserman, A. \textit{Synthetic Data for Text Localisation in Natural Images}. CVPR, pages 2315--2324, 2016. Available at: \url{https://openaccess.thecvf.com/content_cvpr_2016/html/Gupta_Synthetic_Data_for_CVPR_2016_paper.html}.
+\bibitem{ganwriting} Kang, L., Riba, P., Wang, Y., Rusi\~nol, M., Forn\'es, A., and Villegas, M. \textit{GANwriting: Content-Conditioned Generation of Styled Handwritten Word Images}. 2020. Available at: \url{https://arxiv.org/abs/2003.02567}.
+\bibitem{scrabblegan} Fogel, S., Averbuch-Elor, H., Cohen, S., Mazor, S., and Litman, R. \textit{ScrabbleGAN: Semi-Supervised Varying Length Handwritten Text Generation}. 2020. Available at: \url{https://arxiv.org/abs/2003.10557}.
+\bibitem{sokolova} Sokolova, M., and Lapalme, G. \textit{A systematic analysis of performance measures for classification tasks}. Information Processing \& Management, 45(4):427--437, 2009. Available at: \url{https://doi.org/10.1016/j.ipm.2009.03.002}.
+\bibitem{saito} Saito, T., and Rehmsmeier, M. \textit{The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets}. PLOS ONE, 10(3):e0118432, 2015. Available at: \url{https://doi.org/10.1371/journal.pone.0118432}.
+\bibitem{datasheets} Gebru, T., et al. \textit{Datasheets for Datasets}. Communications of the ACM, 64(12):86--92, 2021. Available at: \url{https://doi.org/10.1145/3458723}.
+\bibitem{modelcards} Mitchell, M., et al. \textit{Model Cards for Model Reporting}. FAT*, pages 220--229, 2019. Available at: \url{https://doi.org/10.1145/3287560.3287596}.
+\end{thebibliography}
+
+\clearpage
+\thispagestyle{plain}
+\addcontentsline{toc}{chapter}{Declaration of Authorship}
+\chapter*{Declaration of Authorship}
+\begingroup
+\singlespacing
+\small
+
+\vspace{0.3cm}
+
+\noindent\rule{\textwidth}{0.4pt}
+
+\vspace{0.2cm}
+
+\noindent
+\textbf{Surname, Given Name(s) (in capital letters), Student ID Number, Date of Birth}
+
+\vspace{0.6cm}
+
+\noindent
+I hereby declare that I have independently completed the graded coursework entitled
+\par\vspace{0.55cm}
+\noindent\rule{\textwidth}{0.4pt}
+\par\vspace{0.45cm}
+\noindent\rule{\textwidth}{0.4pt}
+\par\smallskip\noindent
+or,
+where applicable, my explicitly identified contribution to the graded coursework entitled
+\par\vspace{0.55cm}
+\noindent\rule{\textwidth}{0.4pt}
+\par\vspace{0.45cm}
+\noindent\rule{\textwidth}{0.4pt}
+
+\vspace{0.22cm}
+
+\noindent
+The content of this coursework represents my own work, the level of my own knowledge, my
+own understanding, and my own views.
+
+\vspace{0.22cm}
+
+\noindent
+I hereby declare that I have used only the cited supporting reference materials and resources.
+
+\vspace{0.22cm}
+
+\noindent
+Where the use of AI-based tools was permitted, I declare:
+
+\begin{itemize}[leftmargin=1.2cm,nosep,topsep=4pt]
+  \item that I have used only those AI-based tools expressly authorized by the examiner, and
+  only to the extent permitted;
+  \item that I have provided, in the list of supporting reference materials and resources used,
+  comprehensive details of the AI-based tools I have used and the purpose for which each
+  was used; and
+  \item that I have submitted all documentation required by the examiner in full.
+\end{itemize}
+
+\noindent
+Insofar as both a printed and an electronic version of the assessment have been submitted, I
+confirm that the two versions are identical.
+
+\vspace{0.22cm}
+
+\noindent
+I understand that any violation of the content of this declaration shall be considered an attempt
+to commit an assessment offense and may result in the irrevocable failure of the Bachelor's or
+Master's examination.
+
+\vfill
+
+\noindent\rule{\textwidth}{0.4pt}
+
+\vspace{0.2cm}
+
+\noindent
+\textbf{Place, Date and Signature}
+
+\vspace{0.6cm}
+
+\endgroup
+\end{document}

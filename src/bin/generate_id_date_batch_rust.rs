@@ -574,7 +574,8 @@ fn render_page_one(
     rng: &mut StdRng,
 ) {
     draw_value(layer, font, &case.case_id, 430.0, 55.0, 15.0, case, rng);
-    draw_value(layer, font, &case.exam_date, 430.0, 96.0, 15.0, case, rng);
+    // Keep the date glyphs above the printed rule, including baseline variation.
+    draw_value(layer, font, &case.exam_date, 430.0, 82.0, 15.0, case, rng);
     draw_value(layer, font, &case.examiner, 430.0, 121.0, 12.5, case, rng);
     draw_value(layer, font, &case.op_date, 205.0, 243.0, 15.0, case, rng);
     draw_value(layer, font, &case.birth_date, 205.0, 279.0, 15.0, case, rng);
@@ -3550,7 +3551,7 @@ fn handwriting_profiles() -> [HandwritingProfile; 10] {
             size_max: 0.96,
         },
         HandwritingProfile {
-            font: 5,
+            font: 2,
             size_min: 0.85,
             size_max: 0.94,
         },
@@ -3560,7 +3561,7 @@ fn handwriting_profiles() -> [HandwritingProfile; 10] {
             size_max: 0.94,
         },
         HandwritingProfile {
-            font: 5,
+            font: 4,
             size_min: 0.82,
             size_max: 0.90,
         },

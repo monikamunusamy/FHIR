@@ -23,18 +23,17 @@ cargo run --bin generate_id_date_batch_rust
 - Latest-run pointer:
   - `rendered_forms/id_date_batch/latest_run.json`
 
-## Python status
+## Rust-only thesis pipeline
 
-The main batch command is now Rust-only. The Rust source no longer calls:
+The documented thesis pipeline is Rust-based. Case generation, PDF rendering, FHIR `QuestionnaireResponse` writing, validation, local VLM extraction orchestration, benchmarking, and the mapping-editor static server are all started through Rust commands.
 
-```text
-python3
-generate_id_date_batch.py
-generate_fhir_responses.py
-validate_generated_cases.py
+The browser mapping editor itself is a static HTML/JavaScript tool. It is served locally with:
+
+```bash
+cargo run --bin serve_mapping_editor_rust -- --port 8001
 ```
 
-The older Python scripts remain in the repository as reference/legacy scripts, but they are not used by `cargo run --bin generate_id_date_batch_rust`.
+Legacy prototype scripts are not part of the described thesis method or reproducible pipeline.
 
 ## Latest verified Rust-only run
 

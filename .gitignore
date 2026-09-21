@@ -76,3 +76,12 @@ figures/method_traceability_chain.png
 figures/prae2_template_variant_page1.png
 figures/prae2_template_variant_page5.png
 figures/reference_support_map.png
+
+# LaTeX build intermediates
+thesis/*.aux
+thesis/*.log
+thesis/*.out
+thesis/*.toc
+thesis/*.lof
+thesis/*.lot
+thesis/*.synctex.gz

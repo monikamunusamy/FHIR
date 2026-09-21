@@ -23,7 +23,7 @@
     },
     {
       "model": "PaddleOCR-VL",
-      "runtime": "python/paddle or service",
+      "runtime": "external OCR/VLM runtime",
       "priority": 3,
       "reason": "Document-specialized OCR/VLM parser for structured documents and tables."
     },

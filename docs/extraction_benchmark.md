@@ -53,10 +53,10 @@ Example flat prediction:
 This verifies the benchmark machinery by comparing FHIR truth against itself:
 
 ```bash
-python3 benchmark_extraction.py \
-  --truth-dir rendered_forms/id_date_batch/runs/run-1783670016/fhir_responses \
-  --pred-dir rendered_forms/id_date_batch/runs/run-1783670016/fhir_responses \
-  --out-dir rendered_forms/id_date_batch/runs/run-1783670016/benchmark_identity
+cargo run --bin benchmark_extraction_rust \
+  rendered_forms/id_date_batch/runs/run-1783670016 \
+  rendered_forms/id_date_batch/runs/run-1783670016/fhir_responses \
+  --predicted-only
 ```
 
 Expected result:
@@ -74,7 +74,7 @@ For model benchmarking:
 
 1. run an OCR/LLM/deep-learning extractor on the generated PDFs,
 2. save one prediction JSON per case,
-3. run `benchmark_extraction.py` with that prediction directory,
+3. run `benchmark_extraction_rust` with that prediction directory,
 4. compare precision, recall, F1, exact-match rate, and page-wise errors.
 
 This enables the thesis evaluation:

@@ -43,13 +43,13 @@ distribution can be described as clinically validated.
 
 ## Representation and validation
 
-- `generate_id_date_batch.py` renders `O` for score 0 and the numeric score for
-  1-3.
-- `generate_fhir_responses.py` maps all 48 item scores and four totals to the
-  FHIR `QuestionnaireResponse`.
-- `validate_generated_cases.py` recalculates totals, checks score/mark
-  consistency and condition constraints, and compares every item across the
-  manifest, PDF render audit, and FHIR response.
+- The Rust batch generator renders score 0 as `0` and writes numeric score
+  entries for higher values.
+- The Rust FHIR writer maps all item scores and totals to the FHIR
+  `QuestionnaireResponse`.
+- The Rust validation and quality-control steps recalculate totals, check score
+  consistency and condition constraints, and compare the manifest, PDF render
+  audit, and FHIR response.
 
 ## Clinical source
 

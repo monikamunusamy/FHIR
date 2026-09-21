@@ -203,7 +203,7 @@ Run it with:
 
 ```bash
 cd "/Users/monikam/Documents/New project/FHIR"
-python3 -m http.server 8001
+cargo run --bin serve_mapping_editor_rust -- --port 8001
 ```
 
 Then open:

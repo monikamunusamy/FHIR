@@ -1,0 +1,17 @@
+% Figure helper restored for main.tex. Missing originals remain visibly marked.
+\newcommand{\thesismissingfig}[1]{%
+  \PackageWarning{thesisfig}{Missing figure asset: #1}%
+  \fbox{\parbox[c][3cm][c]{0.86\linewidth}{%
+    \centering\small\textbf{Figure asset unavailable}\par\medskip
+    \texttt{\detokenize{#1}}\par\medskip
+    Add the original image to the figures folder and recompile.}}%
+}
+\newcommand{\thesisfig}[2][]{%
+  \IfFileExists{figures/#2}{%
+    \includegraphics[#1]{figures/#2}%
+  }{%
+    \IfFileExists{#2}{%
+      \includegraphics[#1]{#2}%
+    }{\thesismissingfig{#2}}%
+  }%
+}

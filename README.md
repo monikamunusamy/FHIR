@@ -1,413 +1,136 @@
-# FHIR-Based Synthetic Clinical Form Generation and Evaluation
+# Synthetic Clinical Forms with HL7 FHIR Ground Truth
 
-This repository contains the implementation work for a master thesis prototype that connects structured FHIR questionnaire data with visually realistic clinical PDF form generation and vision-language-model based extraction evaluation.
+A master's thesis project that connects synthetic Parkinson-related assessment forms, structured FHIR answers, and local vision-language-model evaluation. The core workflow is implemented in Rust. The browser mapping editor uses HTML and JavaScript and is served by a Rust binary.
 
-The project focuses on Parkinson-related clinical assessment forms. It generates synthetic case data, renders selected clinical form pages as filled PDF packets, stores the same values as FHIR `QuestionnaireResponse` resources, and evaluates whether local vision-language models can read the generated forms back into structured data.
+## Final thesis
 
-> This repository is a research prototype. The generated data is synthetic and is intended for technical evaluation, benchmarking, and thesis experimentation.
+- [Compiled thesis](thesis/main.pdf)
+- [LaTeX source](thesis/main.tex)
+- [Thesis build instructions](thesis/README.md)
 
-## Research Goal
+The thesis documents a primary dataset of **100 synthetic cases, 500 PDF pages, and 100 QuestionnaireResponses**, plus a second Prae-OP template layout. Generated data is for research and technical evaluation; clinical validity is not established.
 
-The main goal is to build a reproducible pipeline that answers the following question:
+## Workflow
 
-> Can structured FHIR questionnaire data be used to generate realistic clinical form images, and can local vision-language models extract the values back with measurable accuracy?
+1. Define questions, groups, `linkId`s, and answer types in FHIR Questionnaires.
+2. Generate case values and a case-level handwriting profile.
+3. Render the form packet and write the corresponding QuestionnaireResponse.
+4. Use mapping metadata to identify answer regions and prepare field crops.
+5. Run local VLM extraction through Ollama.
+6. Compare normalised predictions against structured answers and inspect field-level errors.
 
-The project therefore combines three parts:
+The generator currently uses page-specific Rust placement code; extraction and the mapping editor read the mapping JSON. Coordinate changes must be kept consistent between them.
 
-1. Synthetic clinical case generation.
-2. PDF/image rendering using a FHIR-to-form mapping.
-3. Local VLM extraction and comparison against FHIR ground truth.
+## Recorded results
 
-## Implemented Workflow
+These are historical experiments described in the thesis, not scores for every generated page or for the latest rendering revision.
 
-```text
-Synthetic case data
-        |
-        v
-FHIR QuestionnaireResponse JSON
-        |
-        +-----------------------------+
-        |                             |
-        v                             v
-Clinical PDF/image rendering      Ground truth for evaluation
-        |
-        v
-Mapped field crops from PDF pages
-        |
-        v
-Ollama / local VLM extraction
-        |
-        v
-Prediction JSON
-        |
-        v
-Benchmark against FHIR QuestionnaireResponse
-```
+| Experiment | Evaluated cases | Reference fields | Predictions | Correct | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gemma five-field baseline | 10 | 50 | 50 | 46 | 0.920 |
+| Gemma expanded selection | 3 | 44 | 45 | 27 | 0.607 |
+| Earlier-style pilot | 3 | 15 | 15 | 15 | 1.000 |
+| Later-style pilot | 3 | 15 | 15 | 15 | 1.000 |
 
-## Key Features
+The baseline recovered four of five field types correctly in all ten cases; its four errors concerned the operation date. Expanded-test incorrect values were on page 2, with one extra Mattis prediction. The saved mapping check covered all 267 answer paths in one sample response, while two Questionnaire paths remained unmapped.
 
-- Rust-based synthetic case generation.
-- Five-page clinical form packet rendering.
-- FHIR `QuestionnaireResponse` generation for every synthetic case.
-- FHIR-to-PDF mapping file with page coordinates and field metadata.
-- Browser-based mapping editor for adjusting field positions visually.
-- Local VLM extraction through Ollama.
-- Field-level prompt configuration for visual extraction.
-- Benchmarking of extracted values against FHIR ground truth.
-- Validation checks for generated scores, totals, and FHIR response structure.
-
-## Repository Structure
-
-```text
-FHIR/
-├── src/bin/
-│   ├── generate_id_date_batch_rust.rs        # synthetic cases, PDFs, FHIR, QC reports
-│   ├── prepare_prae2_templates_rust.rs       # prepares the second Prae-OP template variant
-│   ├── run_vlm_extraction_rust.rs            # field crops and local Ollama/VLM extraction
-│   ├── benchmark_extraction_rust.rs          # compares predictions against FHIR truth
-│   ├── validate_mapping_coverage.rs          # checks mapping/linkId coverage
-│   └── validate_questionnaire_response_schema.rs
-│
-├── mapping/
-│   └── pdf_fhir_mapping.json                 # FHIR linkIds, case paths, PDF coordinates
-│
-├── prompts/
-│   ├── vlm_field_prompts.json                # field-specific VLM extraction prompts
-│   └── vlm_model_candidates.json
-│
-├── questionnaires/
-│   └── *.json                                # selected FHIR questionnaire definitions
-│
-├── templates/
-│   ├── fog_blank.pdf                         # source form/template material
-│   ├── page_previews/                        # primary form page previews
-│   ├── page_previews_cleaned/                # cleaned primary form pages
-│   └── prae2_page_previews/                  # second Prae-OP form variant pages
-│
-├── tools/
-│   └── mapping_editor/
-│       ├── index.html                        # browser-based mapping editor
-│       ├── app.js
-│       └── styles.css
-│
-├── docs/
-│   └── technical thesis documentation only
-│
-├── figures/
-│   └── selected thesis/README figures only
-│
-├── Cargo.toml
-├── Cargo.lock
-└── README.md
-```
-
-Generated outputs such as full PDF batches, rendered images, extraction results, benchmark runs, Overleaf drafts, weekly presentation notes, and local meeting materials are intentionally excluded from GitHub. They can be recreated locally by running the commands below.
-
-The clean GitHub repository should contain the reproducible thesis pipeline: Rust source code, mappings, prompts, questionnaire definitions, templates, the mapping editor, selected figures, and technical documentation. It should not contain large generated runs or personal/weekly working notes.
-
-## Main Rust Binaries
-
-### 1. Synthetic Form and FHIR Generation
-
-```text
-src/bin/generate_id_date_batch_rust.rs
-```
-
-Responsibilities:
-
-- Generate synthetic patient/case-level values.
-- Generate clinically plausible score values.
-- Render the selected clinical PDF pages.
-- Create matching FHIR `QuestionnaireResponse` JSON files.
-- Validate totals and generated response structure.
-
-Important functions:
-
-- `generate_cases`
-- `render_case_pdf_rust`
-- `questionnaire_response`
-- `write_fhir_responses`
-- `generate_page2_summary`
-- `generate_mds_part_iv`
-- `generate_fog_scores`
-- `validate_generated_run`
-
-### 2. Local VLM Extraction
-
-```text
-src/bin/run_vlm_extraction_rust.rs
-```
-
-Responsibilities:
-
-- Render generated PDF pages as images.
-- Use the mapping file to crop field-level regions.
-- Send field crops and prompts to a local Ollama model.
-- Normalize the model output.
-- Store extracted predictions as JSON.
-
-Important functions:
-
-- `read_mapping_fields`
-- `render_needed_pages`
-- `crop_for_field`
-- `crop_profile`
-- `ask_ollama`
-- `normalize_answer`
-- `write_prompt_plan`
-
-### 3. Extraction Benchmark
-
-```text
-src/bin/benchmark_extraction_rust.rs
-```
-
-Responsibilities:
-
-- Load FHIR `QuestionnaireResponse` files as ground truth.
-- Load VLM prediction JSON files.
-- Normalize dates, times, numbers, booleans, and strings.
-- Calculate precision, recall, and F1.
-- Write benchmark summary and report files.
-
-Important functions:
-
-- `flatten_response_answers`
-- `flatten_prediction_json`
-- `values_equal`
-- `benchmark_markdown`
-
-## FHIR Mapping Layer
-
-```text
-mapping/pdf_fhir_mapping.json
-```
-
-The mapping file connects the structured FHIR side of the project to the visual PDF side.
-
-Each mapped field contains information such as:
-
-- `page`
-- `fieldId`
-- `fhirLinkId`
-- `sourcePath`
-- `generatorKey`
-- `x`
-- `y`
-- `width`
-- `valueType`
-
-This allows the generator and the evaluation tools to refer to the same clinical field consistently.
-
-Example meaning:
-
-```text
-FHIR linkId -> generated case value -> PDF coordinate -> rendered visual field -> extraction benchmark field
-```
-
-## Mapping Editor
-
-The mapping editor is a local browser tool for visually checking and adjusting field coordinates.
-
-Start a local server from the repository root:
-
-```bash
-python3 -m http.server 8001
-```
-
-Then open:
-
-```text
-http://localhost:8001/tools/mapping_editor/
-```
-
-The editor shows the clinical page preview and the mapped field boxes. The purpose is to make coordinate correction easier than editing JSON manually.
-
-## Prompt Configuration
-
-```text
-prompts/vlm_field_prompts.json
-```
-
-This file stores field-specific prompts for local VLM extraction.
-
-The prompts are kept outside the Rust logic so that prompt wording can be tested and improved without changing the extraction program.
-
-Example use:
-
-```text
-Read only the handwritten digit inside the Programm box.
-Ignore printed labels such as Links, Rechts, Model, STN, VIM, and GPI.
-Answer only with the value.
-```
+**Scoring scope:** `--predicted-only` restricts reference answers to predicted paths. Its recall therefore does not measure complete-form recovery. Some historical reports count empty cases as exact matches; the table excludes those cases. Omitting the predictions directory runs a truth-against-itself identity check, not a VLM experiment. The generator's PASS status covers its programmed checks, not visual quality or complete FHIR conformance.
 
 ## Requirements
 
-Required:
+- Rust/Cargo supporting edition 2024; run commands from this repository root.
+- The template images included in `templates/`.
+- For extraction: Poppler's `pdftoppm`, a running local Ollama service, and an installed vision model.
+- For thesis compilation only: Tectonic, or a LaTeX installation with pdfLaTeX.
 
-- Rust
-- Cargo
-- Python 3, only for serving the local mapping editor
+No Python is required for the generation, extraction, benchmarking, or mapping-editor commands below.
 
-Optional for VLM evaluation:
+**Fonts:** exact handwriting depends on local fonts. The generator searches `assets/handwriting/writer_01/style.ttf`, `writer_02/style.ttf`, local Caveat/Camiro paths, and macOS fonts before falling back to Helvetica Oblique. Local font assets are not distributed here. Inspect `handwriting_font_candidates` before reproducing the visual style on another machine; configure equivalent locally licensed fonts. A fresh checkout can render with the fallback, but will not reproduce the thesis handwriting exactly.
 
-- Ollama
-- A local vision-language model, for example `gemma3:4b`, `llava`, or another installed model
-- `pdftoppm` / Poppler for rendering PDF pages during extraction
+## Build and test
 
-## Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/monikamunusamy/FHIR.git
-cd FHIR
+```sh
+cargo build --locked
+cargo test --locked
 ```
 
-Build and test:
+## Generate forms and FHIR responses
 
-```bash
-cargo test
+Choose a new run ID each time; existing run directories are not overwritten.
+
+```sh
+FHIR_CASE_COUNT=100 FHIR_RUN_ID=primary-100 cargo run --locked --bin generate_id_date_batch_rust
 ```
 
-## Generate Synthetic Clinical Form Packets
+Outputs appear under `rendered_forms/id_date_batch/runs/primary-100/`: PDFs, FHIR responses, manifests, rendering audit, and validation/quality-control reports. Generation updates `rendered_forms/id_date_batch/latest_run.json`.
 
-Generate the default batch:
+To generate the second template family:
 
-```bash
-cargo run --bin generate_id_date_batch_rust
+```sh
+FHIR_TEMPLATE_SET=prae2 FHIR_CASE_COUNT=10 FHIR_RUN_ID=prae2-10 cargo run --locked --bin generate_id_date_batch_rust
 ```
 
-Generate a specific number of cases:
+The latest six-case rendering revision raises examination dates above the rule and assigns distinct handwriting fonts to cases 2, 4, and 6. It is separate from the historical extraction results above. Reproduction depends on the source version, seed, fonts, templates, and configuration together.
 
-```bash
-FHIR_CASE_COUNT=10 cargo run --bin generate_id_date_batch_rust
+## Inspect mappings
+
+```sh
+cargo run --locked --bin serve_mapping_editor_rust -- --port 8001
 ```
 
-The output is written to:
+Open [the local mapping editor](http://localhost:8001/tools/mapping_editor/). Run from the repository root so its relative assets resolve.
 
-```text
-rendered_forms/id_date_batch/runs/<run-id>/
+```sh
+cargo run --locked --bin validate_mapping_coverage
+cargo run --locked --bin validate_questionnaire_response_schema -- rendered_forms/id_date_batch/runs/primary-100
 ```
 
-Typical generated files include:
+Inspect the emitted reports, including unmapped Questionnaire paths and the sample-response scope of mapping validation. These are project-specific checks.
 
-- filled PDF packets
-- FHIR `QuestionnaireResponse` JSON files
-- run manifests
-- validation summaries
+## Local extraction and benchmarking
 
-The `rendered_forms/` directory is ignored by Git because generated outputs can become large.
+Start Ollama and install a vision model:
 
-## Run VLM Extraction with Ollama
-
-Start Ollama:
-
-```bash
+```sh
 ollama serve
 ```
 
-Make sure the model is available, for example:
+In another terminal:
 
-```bash
+```sh
 ollama pull gemma3:4b
+cargo run --locked --bin run_vlm_extraction_rust -- \
+  --run-dir rendered_forms/id_date_batch/runs/primary-100 \
+  --model gemma3:4b --case-limit 10 --field-limit 5
 ```
 
-Run extraction on a small batch:
+This creates a plan without calling the model. Add `--execute` to run extraction. Executing again for the same run/model replaces that model output's generated images, crops, and predictions; preserve prior experiments before rerunning.
 
-```bash
-cargo run --bin run_vlm_extraction_rust -- --execute --model gemma3:4b --case-limit 10 --field-limit 15
-```
+```sh
+cargo run --locked --bin run_vlm_extraction_rust -- \
+  --run-dir rendered_forms/id_date_batch/runs/primary-100 \
+  --execute --model gemma3:4b --case-limit 10 --field-limit 5
 
-The extraction runner creates:
-
-```text
-rendered_forms/id_date_batch/runs/<run-id>/vlm_extraction/model_runs/<model-name>/
-```
-
-This folder contains rendered page images, cropped field images, prediction JSON, and prompt-plan metadata.
-
-## Benchmark VLM Output Against FHIR Ground Truth
-
-Run:
-
-```bash
-cargo run --bin benchmark_extraction_rust \
-  rendered_forms/id_date_batch/runs/<run-id> \
-  rendered_forms/id_date_batch/runs/<run-id>/vlm_extraction/model_runs/gemma3_4b/predictions \
+cargo run --locked --bin benchmark_extraction_rust -- \
+  rendered_forms/id_date_batch/runs/primary-100 \
+  rendered_forms/id_date_batch/runs/primary-100/vlm_extraction/model_runs/gemma3_4b/predictions \
   --predicted-only
 ```
 
-The benchmark compares model predictions against the generated FHIR `QuestionnaireResponse` answers.
+Keep model, case selection, prompts, crops, and normalisation matched when comparing experiments. Field limits select the first entries in `prompts/vlm_field_prompts.json`.
 
-Outputs:
+## Repository layout
 
-```text
-extraction_benchmark_report.json
-extraction_benchmark_summary.md
-```
+| Path | Purpose |
+| --- | --- |
+| `src/bin/` | Rust generation, rendering, extraction, validation, benchmarking, and local server |
+| `questionnaires/` | FHIR question definitions |
+| `mapping/` | Field identities and PDF coordinates |
+| `prompts/` | Field prompts and model configuration |
+| `templates/` | Primary and Prae-OP form backgrounds |
+| `tools/mapping_editor/` | Browser editor source |
+| `docs/` | Technical documentation and historical development notes |
+| `figures/` | Project illustrations |
+| `thesis/` | Final thesis PDF, LaTeX source, and referenced figure assets |
 
-## Validation
-
-Run all Rust tests:
-
-```bash
-cargo test
-```
-
-Additional validation tools:
-
-```bash
-cargo run --bin validate_mapping_coverage
-cargo run --bin validate_questionnaire_response_schema
-```
-
-## Current Evaluation Focus
-
-The current implementation focuses on:
-
-- realistic synthetic clinical form rendering,
-- alignment of generated handwritten values on clinical form lines,
-- preservation of grid/table structure,
-- FHIR `QuestionnaireResponse` generation,
-- mapping between FHIR fields and PDF fields,
-- local VLM extraction through Ollama,
-- benchmark comparison against structured FHIR truth.
-
-The most important remaining technical work is improving difficult mixed-format fields such as DBS contact values and scaling the benchmark to larger matched batches.
-
-## Version Control Policy
-
-The repository intentionally tracks:
-
-- Rust source code,
-- FHIR questionnaires,
-- FHIR-to-PDF mapping configuration,
-- prompt configuration,
-- form templates and page previews,
-- mapping editor source code,
-- thesis/project documentation in Markdown.
-
-The repository intentionally ignores:
-
-- generated PDF batches,
-- rendered image outputs,
-- benchmark run folders,
-- temporary meeting files,
-- local downloaded handwriting experiments,
-- Rust build artifacts.
-
-This keeps the GitHub repository reproducible, reviewable, and lightweight.
-
-## Thesis Context
-
-This work is part of a master thesis exploring how FHIR-based structured questionnaire data can be connected with realistic clinical form generation and evaluated using local visual-language models.
-
-The implementation is designed to support technical discussion around:
-
-- FHIR `QuestionnaireResponse` as structured ground truth,
-- mapping between structured resources and visual documents,
-- synthetic clinical document generation,
-- visual realism and handwriting-style rendering,
-- prompt-based local VLM extraction,
-- extraction accuracy benchmarking.
+Generated runs, local fonts, meeting materials, previews, and build caches are excluded from Git. Historical experiment outputs are retained locally because they support the thesis; rerunning the current code does not recreate every historical experiment. Older notes in `docs/` may describe earlier versions; the final thesis and this README describe the submitted project state.
